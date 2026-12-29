@@ -4,111 +4,111 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Piercing LAB — Lash and Piercing</title>
-<meta name="description" content="Piercing LAB — institut de piercing et de lash à Cotonou. Bijoux de piercing, prise de rendez-vous, perçage professionnel.">
+< meta  name = "description"  content = "Piercing LAB — institut de piercing et de lash à Cotonou. Bijoux de piercing, prise de rendez-vous, perçage professionnel." >
 
-<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/brand/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Piercing LAB">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Piercing LAB — Lash and Piercing">
-<meta property="og:description" content="Piercing LAB — institut de piercing et de lash à Cotonou. Bijoux de piercing, prise de rendez-vous, perçage professionnel.">
-<meta property="og:image" content="https://hershelpericles12.github.io/Klinic-Studio/assets/brand/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Piercing LAB — Lash and Piercing">
-<meta name="twitter:description" content="Piercing LAB — institut de piercing et de lash à Cotonou. Bijoux de piercing, prise de rendez-vous, perçage professionnel.">
-<meta name="twitter:image" content="https://hershelpericles12.github.io/Klinic-Studio/assets/brand/og-image.png">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0C0B09">
-<script>
+< link  rel = "icon"  href = "assets/brand/favicon.svg"  type = "image/svg+xml" >
+< link  rel = "icon"  href = "assets/brand/favicon-32.png"  type = "image/png"  sizes = "32x32" >
+< link  rel = "apple-touch-icon"  href = "assets/brand/apple-touch-icon.png" >
+< méta  propriété = "og:type"  content = "site web" >
+< meta  property = "og:site_name"  content = "Piercing LAB" >
+< méta  propriété = "og:locale"  content = "fr_FR" >
+< meta  property = "og:title"  content = "Piercing LAB — Cils et Piercing" >
+< meta  property = "og:description"  content = "Piercing LAB — institut de piercing et de lash à Cotonou. Bijoux de piercing, prise de rendez-vous, perçage professionnel." >
+< méta  propriété = "og:image"  content = "https://hershelpericles12.github.io/Klinic-Studio/assets/brand/og-image.png" >
+< meta  property = "og:image:width"  content = "1200" >
+< meta  property = "og:image:height"  content = "630" >
+< meta  name = "twitter:card"  content = "summary_large_image" >
+< meta  name = "twitter:title"  content = "Piercing LAB — Cils et Piercing" >
+< meta  name = "twitter:description"  content = "Piercing LAB — institut de piercing et de lash à Cotonou. Bijoux de piercing, prise de rendez-vous, perçage professionnel." >
+< meta  name = "twitter:image"  content = "https://hershelpericles12.github.io/Klinic-Studio/assets/brand/og-image.png" >
+< meta  name = "color-scheme"  content = "light dark" >
+< meta  name = "theme-color"  content = "#0C0B09" >
+< script >
 /* Thème : posé avant le premier affichage (aucun flash). Choix gardé sur l'appareil (ks_theme_v1), jamais envoyé. */
-(function(){
-  var root = document.documentElement, choice = 'auto';
-  try { var v = localStorage.getItem('ks_theme_v1'); if (v === 'light' || v === 'dark' || v === 'auto') choice = v; } catch(e){}
-  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var t = choice === 'auto' ? (mq ? (mq.matches ? 'dark' : 'light') : 'dark') : choice;
-  root.setAttribute('data-theme', t);
-  root.setAttribute('data-theme-choice', choice);
-  var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', t === 'dark' ? '#0C0B09' : '#FAF8F3');
-})();
-</script>
-<link rel="stylesheet" href="assets/fonts/fonts.css">
-<script src="legal-config.js"></script>
-<style>
-  /* =====================================================================
+( fonction ( ) {
+  var  racine = document . documentElement , choix = 'auto' ;
+  try  {  var  v = localStorage.getItem ( ' ks_theme_v1' ) ; if (  v === ' light' || v === 'dark' || v === 'auto' )  choice = v ; }  catch ( e ) { }
+  var  mq = window.matchMedia ? window.matchMedia ( '(prefers - color-scheme: dark ) ' ) : null ;
+  var  t = choix === 'auto' ? ( mq ? ( mq . matches ? 'dark' : 'light' ) : 'dark' ) : choix ;
+  racine . setAttribute ( 'data-theme' , t ) ;
+  racine . setAttribute ( 'data-theme-choice' , choix ) ;
+  var  meta = document . querySelector ( 'meta[name="theme-color"]' ) ;
+  si  ( meta )  meta . setAttribute ( 'content' , t === 'dark' ? '#0C0B09' : '#FAF8F3' ) ;
+} ) ( ) ;
+</script>​​
+< link  rel = "stylesheet"  href = "assets/fonts/fonts.css" >
+< script  src = " legal-config.js " > </script>
+< style >
+  /* ========================================================================
      THÈMES — variables de couleur (phase M1)
      Sombre par défaut. Le thème clair s'applique avec <html data-theme="light">.
      Le Hero, l'écran de démarrage et la fenêtre de détail (galerie) restent
      SOMBRES dans les deux thèmes : ils redéclarent les variables du thème sombre.
      L'or ne sert qu'aux accents (boutons, filets, icônes, mot mis en valeur).
      ===================================================================== */
-  :root{
-    --radius-lg: 28px;
-    --radius-md: 18px;
-    --radius-sm: 12px;
-    --serif: 'EB Garamond', Georgia, serif;
-    --display: 'Playfair Display', Georgia, serif;
-    /* communs aux deux thèmes */
-    --gold-grad: linear-gradient(135deg, #B18F26, #D5D163);
-    --on-gold: #000000;
-    --focus-width: 2px;
-    --focus-offset: 2px;
-    /* éléments posés sur des photos ou des vidéos : toujours sombres */
-    --scrim: rgba(12,11,9,0.78);
-    --scrim-border: rgba(239,235,224,0.18);
-    --on-scrim: #EFEBE0;
-    --gold-on-dark: #D4B02A;
-  }
-  :root, html[data-theme="dark"], .hero, #splash, .gallery-overlay{
-    --bg: #0C0B09;
-    --bg-rgb: 12, 11, 9;
-    --surface: #17150F;
-    --surface-2: #1F1C14;
-    --text: #EFEBE0;
-    --text-muted: #A89F8A;
-    --gold: #D4B02A;
-    --gold-text: #D4B02A;
-    --border: rgba(239,235,224,0.12);
-    --gold-soft: rgba(212,176,42,0.14);
-    --gold-line: rgba(212,176,42,0.38);
-    --danger: #F3B0B0;
-    --shadow: none;
-    color-scheme: dark;
-  }
-  html[data-theme="light"]{
-    --bg: #FAF8F3;
-    --bg-rgb: 250, 248, 243;
-    --surface: #FFFFFF;
-    --surface-2: #EFEDE6;
-    --text: #14120D;
-    --text-muted: #5E5A4E;
-    --gold: #B18F26;
-    --gold-text: #8A6A10;
-    --border: rgba(20,18,13,0.14);
-    --gold-soft: rgba(177,143,38,0.12);
-    --gold-line: rgba(177,143,38,0.5);
-    --danger: #A32626;
-    --shadow: 0 6px 18px rgba(20,18,13,0.14);
-    color-scheme: light;
-  }
-  *{ margin:0; padding:0; box-sizing:border-box; }
-  html{ scroll-behavior:smooth; }
-  html, body{ background:var(--bg); }
-  body{
-    font-family:var(--serif);
-    color:var(--text);
-    line-height:1.7;
-    -webkit-font-smoothing:antialiased;
-  }
-  img{ max-width:100%; display:block; }
-  a{ color:inherit; text-decoration:none; }
-  button{ font-family:inherit; cursor:pointer; }
-  ::selection{ background:var(--gold); color:var(--on-gold); }
-  [hidden]{ display:none !important; }
+  :root{root{
+    --radius-lg: 28px;--radius-lg: 28px;
+    --radius-md: 18px;--radius-md: 18px;
+    --radius-sm: 12px;--radius-sm: 12px;
+    --serif : 'EB Garamond', Géorgie, empattement ;--serif: 'EB Garamond', Georgia, serif;
+    --display: 'Playfair Display', Georgia, serif;--display: 'Playfair Display', Georgia, serif;
+    /* communs aux deux thèmes *//* communs aux deux thèmes */
+    --gold-grad: gradient linéaire(135deg, #B18F26, #D5D163);--gold-grad: linear-gradient(135deg, #B18F26, #D5D163);
+    --on-gold: #000000;--on-gold: #000000;
+    --focus-width: 2px;--focus-width: 2px;
+    --focus-offset: 2px;--focus-offset: 2px;
+    /* éléments posés sur des photos ou des vidéos : toujours sombres *//* éléments posés sur des photos ou des vidéos : toujours sombres */
+    --scrim: rgba(12,11,9,0.78);--scrim: rgba(12,11,9,0.78);
+    --scrim-border: rgba(239,235,224,0.18);--scrim-border: rgba(239,235,224,0.18);
+    --on-scrim: #EFEBE0;--on-scrim: #EFEBE0;
+    --gold-on-dark: #D4B02A;--gold-on-dark: #D4B02A;
+  }}
+  :root, html[data-theme="dark"], .hero, #splash, .gallery-overlay{root, html[data-theme="dark"], .hero, #splash, .gallery-overlay{
+    --bg: #0C0B09;--bg: #0C0B09;
+    --bg-rgb : 12, 11, 9 ;--bg-rgb: 12, 11, 9;
+    --surface: #17150F;--surface: #17150F;
+    --surface-2: #1F1C14;--surface-2: #1F1C14;
+    --text: #EFEBE0;--text: #EFEBE0;
+    --text-muted: #A89F8A;--text-muted: #A89F8A;
+    --gold: #D4B02A;--gold: #D4B02A;
+    --gold-text: #D4B02A;--gold-text: #D4B02A;
+    --border: rgba(239,235,224,0.12);--border: rgba(239,235,224,0.12);
+    --gold-soft: rgba(212,176,42,0.14);--gold-soft: rgba(212,176,42,0.14);
+    --gold-line: rgba(212,176,42,0.38);--gold-line: rgba(212,176,42,0.38);
+    --danger: #F3B0B0;--danger: #F3B0B0;
+    --shadow: none;--shadow: none;
+    schéma de couleurs : sombre ;color-scheme: dark;
+  }}
+  html[data-theme="light"]{html[data-theme="light"]{
+    --bg: #FAF8F3;--bg: #FAF8F3;
+    --bg-rgb : 250, 248, 243 ;--bg-rgb: 250, 248, 243;
+    --surface: #FFFFFF;--surface: #FFFFFF;
+    --surface-2: #EFEDE6;--surface-2: #EFEDE6;
+    --texte : #14120D ;--text: #14120D;
+    --text-muted: #5E5A4E;--text-muted: #5E5A4E;
+    --gold: #B18F26;--gold: #B18F26;
+    --gold-text: #8A6A10;--gold-text: #8A6A10;
+    --border: rgba(20,18,13,0.14);--border: rgba(20,18,13,0.14);
+    --gold-soft: rgba(177,143,38,0.12);--gold-soft: rgba(177,143,38,0.12);
+    --gold-line: rgba(177,143,38,0.5);--gold-line: rgba(177,143,38,0.5);
+    --danger: #A32626;--danger: #A32626;
+    --shadow: 0 6px 18px rgba(20,18,13,0.14);--shadow: 0 6px 18px rgba(20,18,13,0.14);
+    schéma de couleurs : clair ;color-scheme: light;
+  }}
+  *{ margin:0; padding:0; box-sizing:border-box; }{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }html{ scroll-behavior:smooth; }
+  html, corps { arrière-plan : var(--bg); }html, body{ background:var(--bg); }
+  corps{body{
+    font-family:var(--serif);font-family:var(--serif);
+    color:var(--text);color:var(--text);
+    hauteur de ligne : 1,7 ;line-height:1.7;
+    -webkit-font-smoothing:antialiased;-webkit-font-smoothing:antialiased;
+  }}
+  img{ largeur maximale:100%; affichage:bloc; }img{ max-width:100%; display:block; }
+  a{ couleur:hériter; décoration de texte:aucune; }a{ color:inherit; text-decoration:none; }
+  bouton{ police-family:hériter; curseur:pointeur; }button{ font-family:inherit; cursor:pointer; }
+  ::selection{ background:var(--gold); color:var(--on-gold); }selection{ background:var(--gold); color:var(--on-gold); }
+  [masqué]{ affichage:aucun !important; }[hidden]{ display:none !important; }
   .icon{ width:1.1em; height:1.1em; flex-shrink:0; }
   .link-inherit{ color:inherit; }
   :focus-visible{ outline:var(--focus-width) solid var(--gold-text); outline-offset:var(--focus-offset); }
