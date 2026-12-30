@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Piercing LAB — Espace admin</title>
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0C0B09">
+<script>
+/* Thème : posé avant le premier affichage (aucun flash). Choix gardé sur l'appareil (ks_theme_v1), jamais envoyé. */
+(function(){
+  var root = document.documentElement, choice = 'auto';
+  try { var v = localStorage.getItem('ks_theme_v1'); if (v === 'light' || v === 'dark' || v === 'auto') choice = v; } catch(e){}
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var t = choice === 'auto' ? (mq ? (mq.matches ? 'dark' : 'light') : 'dark') : choice;
+  root.setAttribute('data-theme', t);
+  root.setAttribute('data-theme-choice', choice);
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#0C0B09' : '#FAF8F3');
+})();
+</script>
+
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<script src="legal-config.js"></script>
+<style>
+  :root{
+    --serif:'EB Garamond', Georgia, serif; --display:'Playfair Display', Georgia, serif; --radius:18px;
+    --gold-grad:linear-gradient(135deg,#B18F26,#D5D163); --on-gold:#000;
+  }
+  :root, html[data-theme="dark"]{
+    --bg:#0C0B09; --surface:#17150F; --surface-2:#1F1C14; --text:#EFEBE0; --text-muted:#A89F8A;
+    --gold:#D4B02A; --gold-text:#D4B02A; --border:rgba(239,235,224,.12); --gold-soft:rgba(212,176,42,.14);
+    --gold-line:rgba(212,176,42,.38); --danger:#F3B0B0; --ok:#8FD9A6; --info:#9CC0E8; --shadow:none; color-scheme:dark;
+  }
+  html[data-theme="light"]{
+    --bg:#FAF8F3; --surface:#FFFFFF; --surface-2:#EFEDE6; --text:#14120D; --text-muted:#5E5A4E;
+    --gold:#B18F26; --gold-text:#7D5F0C; --border:rgba(20,18,13,.14); --gold-soft:rgba(177,143,38,.13);
+    --gold-line:rgba(177,143,38,.5); --danger:#A32626; --ok:#1D6B39; --info:#1F5A96; --shadow:0 6px 18px rgba(20,18,13,.08); color-scheme:light;
+  }
+  html.theme-anim, html.theme-anim *{ transition:background-color .2s ease, color .2s ease, border-color .2s ease !important; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  body{ background:var(--bg); color:var(--text); font-family:var(--serif); min-height:100vh; }
+  a{ color:inherit; }
+  button, input, select, textarea{ font-family:inherit; }
+  :focus-visible{ outline:2px solid var(--gold-text); outline-offset:2px; }
+  .ic{ width:20px; height:20px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ---- connexion ---- */
+  #authGate{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+  .auth-card{ width:100%; max-width:380px; background:var(--surface); border:1px solid var(--gold-line); border-radius:24px; padding:2.4rem 1.6rem; text-align:center; box-shadow:var(--shadow); }
+  .auth-logo{ width:220px; max-width:80%; height:auto; aspect-ratio:694/239; margin:0 auto 1.2rem; display:block; color:var(--text); }
+  .auth-title{ font-family:var(--display); font-style:italic; font-size:1.5rem; margin-bottom:.3rem; }
+  .auth-sub, .auth-checking{ color:var(--text-muted); font-size:.9rem; margin-bottom:1.4rem; }
+  .auth-card input{ width:100%; margin-bottom:.9rem; }
+  .auth-btn{ width:100%; min-height:48px; background:var(--gold-grad); color:var(--on-gold); border:none; border-radius:999px; font-size:1rem; font-weight:600; cursor:pointer; }
+  .auth-error{ color:var(--danger); font-size:.86rem; margin-top:.8rem; min-height:1em; }
+
+  input[type=text], input[type=email], input[type=password], input[type=number], input[type=file], select, textarea{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:.7rem .9rem; color:var(--text); font-size:16px; max-width:100%; min-width:0;
+  }
+  input:focus, select:focus, textarea:focus{ border-color:var(--gold); }
+
+  /* ---- structure ---- */
+  #dashboard{ display:none; min-height:100vh; grid-template-columns:250px minmax(0,1fr); }
+  #dashboard.show{ display:grid; }
+  .sidebar{ position:sticky; top:0; height:100vh; height:100dvh; background:#0C0B09; color:#EFEBE0; display:flex; flex-direction:column; padding:1.4rem 1rem 0; overflow:hidden; border-right:1px solid rgba(212,176,42,.38); }
+  .sidebar-brand{ display:flex; flex-direction:column; align-items:center; gap:.3rem; margin-bottom:1.4rem; }
+  .side-logo{ width:160px; height:55px; color:#EFEBE0; }
+  .sidebar-brand span{ color:#A89F8A; font-size:.86rem; }
+  .nav{ display:flex; flex-direction:column; gap:.3rem; }
+  .nav-item, .logout-btn, .back-site{ display:flex; align-items:center; gap:.7rem; min-height:46px; padding:0 .9rem; border-radius:14px; border:none; background:none; color:#CFC8B6; font-size:1rem; cursor:pointer; text-decoration:none; text-align:left; width:100%; }
+  .nav-item:hover, .logout-btn:hover, .back-site:hover{ background:rgba(212,176,42,.14); color:#EFEBE0; }
+  .nav-item.active{ background:var(--gold-grad); color:#000; font-weight:600; }
+  .lbl-short{ display:none; }
+  .nav-badge{ margin-left:auto; background:#D4B02A; color:#000; font-size:.72rem; font-weight:700; border-radius:999px; min-width:1.5em; padding:.1rem .4rem; text-align:center; }
+  .nav-item.active .nav-badge{ background:#000; color:#D5D163; }
+  .sidebar-footer{ margin-top:.8rem; padding-top:.8rem; border-top:1px solid rgba(239,235,224,.14); }
+  .side-art{ position:relative; flex:1 1 0; min-height:0; margin:.4rem -1rem 0; overflow:hidden; }
+  .side-art img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center top; -webkit-mask-image:linear-gradient(transparent,#000 22%); mask-image:linear-gradient(transparent,#000 22%); }
+  .waves{ position:absolute; inset:0; width:100%; height:100%; z-index:1; fill:none; stroke:url(#wg); stroke-width:1.4; vector-effect:non-scaling-stroke; }
+  .waves .w2{ opacity:.55; } .waves .w3{ opacity:.3; }
+  @media (min-width:821px) and (max-height:760px){ .sidebar{ overflow-y:auto; padding-top:.8rem; } .sidebar-brand{ margin-bottom:.6rem; } .nav{ gap:.1rem; } .nav-item,.logout-btn,.back-site{ min-height:38px; } .side-art{ flex:1 0 200px; } }
+
+  .main{ padding:0 clamp(1rem,3vw,2.6rem) 2.4rem; min-width:0; overflow-x:clip; }
+  .topbar{ position:relative; display:flex; align-items:center; justify-content:flex-end; gap:.5rem; padding:.8rem 0; min-height:70px; }
+  .top-brand{ display:none; margin-right:auto; }
+  .top-logo{ width:105px; height:36px; color:#EFEBE0; display:block; }
+  .top-wave{ position:absolute; right:-2.6rem; top:0; width:60%; height:70px; fill:none; stroke:var(--gold); stroke-width:1.4; pointer-events:none; opacity:.7; }
+  .top-wave .w2{ opacity:.45; }
+  .round-btn{ position:relative; z-index:1; width:44px; height:44px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:var(--surface); border:1px solid var(--gold-line); color:var(--text); cursor:pointer; }
+  .round-btn .sun{ display:none; } html[data-theme="light"] .round-btn .moon{ display:none; } html[data-theme="light"] .round-btn .sun{ display:inline; }
+  .top-only{ display:none; }
+
+  .panel{ display:none; } .panel.active{ display:block; }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.8rem; margin-bottom:1.2rem; }
+  .panel-title{ font-family:var(--display); font-style:italic; font-size:1.7rem; }
+  .panel-title::after{ content:""; display:block; width:56px; height:2px; margin-top:.25rem; background:var(--gold-grad); }
+  .panel-sub{ color:var(--text-muted); font-size:.95rem; margin-top:.3rem; }
+  .catalog-toolbar{ display:flex; gap:.7rem; margin-bottom:1.1rem; flex-wrap:wrap; }
+  .catalog-toolbar input{ flex:1 1 220px; }
+
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:46px; padding:0 1.3rem; background:var(--gold-grad); color:var(--on-gold); border:none; border-radius:999px; font-size:.98rem; font-weight:600; cursor:pointer; }
+  .btn:hover{ filter:brightness(1.07); }
+  .btn:disabled{ opacity:.6; cursor:default; }
+  .btn-outline{ background:none; border:1px solid var(--gold-line); color:var(--text); font-weight:500; }
+  .btn-outline.btn-danger{ border-color:var(--danger); color:var(--danger); }
+
+  /* ---- tableaux ---- */
+  .table-wrap{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow-x:auto; box-shadow:var(--shadow); }
+  table{ width:100%; border-collapse:collapse; }
+  th,td{ text-align:left; padding:.8rem .9rem; font-size:.95rem; border-bottom:1px solid var(--border); }
+  th{ color:var(--text-muted); font-weight:500; font-size:.84rem; }
+  tr:last-child td{ border-bottom:none; }
+  .empty-row td{ text-align:center; color:var(--text-muted); padding:2rem 1rem; }
+  .thumb{ width:56px; height:56px; border-radius:12px; object-fit:cover; background:var(--surface-2); display:block; }
+  .c-name{ font-weight:600; } .c-price{ color:var(--gold-text); font-weight:600; white-space:nowrap; }
+  .row-actions, .appt-actions{ display:flex; gap:.45rem; flex-wrap:wrap; }
+  .icon-btn{ display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:0 .8rem; background:none; border:1px solid var(--gold-line); border-radius:999px; color:var(--text); font-size:.9rem; cursor:pointer; text-decoration:none; }
+  .icon-btn:hover{ background:var(--gold-soft); }
+  .icon-btn.danger{ border-color:var(--danger); color:var(--danger); }
+  .icon-btn.wa{ background:#146C43; border-color:#146C43; color:#fff; }
+  .icon-btn.call{ background:#1F5A96; border-color:#1F5A96; color:#fff; }
+  .avail-toggle{ display:inline-flex; align-items:center; gap:.4rem; font-size:.86rem; cursor:pointer; border:1px solid var(--ok); color:var(--ok); border-radius:999px; padding:.25rem .7rem .25rem .5rem; }
+  .avail-toggle.is-unavailable{ border-color:var(--danger); color:var(--danger); }
+  .avail-toggle input, .switch-label input{ accent-color:var(--gold); width:17px; height:17px; cursor:pointer; }
+  .featured-tag, .cover-tag, .status-pill, .pending-kind{ display:inline-block; font-size:.76rem; border:1px solid var(--gold-line); border-radius:999px; padding:.1rem .5rem; margin-left:.35rem; color:var(--gold-text); font-weight:500; }
+  .pending-kind{ margin-left:0; }
+  select.status-select{ border-radius:999px; font-size:.9rem; padding:.4rem .7rem; cursor:pointer; }
+  select.status-Nouveau{ border-color:var(--gold); color:var(--gold-text); }
+  select.status-Contacté{ border-color:var(--info); color:var(--info); }
+  select.status-Confirmé{ border-color:var(--ok); color:var(--ok); }
+  select.status-Terminé{ color:var(--text-muted); }
+  .chips{ display:flex; gap:.45rem; overflow-x:auto; padding:2px 0 .8rem; }
+  .chip{ flex-shrink:0; min-height:40px; padding:0 .9rem; border-radius:999px; border:1px solid var(--gold-line); background:var(--surface); color:var(--text); font-size:.92rem; cursor:pointer; }
+  .chip[aria-pressed="true"]{ background:var(--gold-grad); color:#000; border-color:transparent; font-weight:600; }
+
+  /* ---- fenêtres et formulaires ---- */
+  .modal-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:300; padding:1.5rem; }
+  .modal-overlay.show{ display:flex; }
+  .modal{ background:var(--surface); border:1px solid var(--gold-line); border-radius:22px; width:100%; max-width:500px; padding:1.6rem; max-height:88vh; max-height:88dvh; overflow-y:auto; }
+  .modal-title{ font-family:var(--display); font-style:italic; font-size:1.3rem; margin-bottom:1.1rem; }
+  .field{ display:flex; flex-direction:column; gap:.35rem; margin-bottom:1rem; }
+  .field label{ font-size:.86rem; color:var(--text-muted); }
+  .field textarea{ resize:vertical; min-height:70px; }
+  .field-row{ display:flex; gap:1.2rem; flex-wrap:wrap; margin-bottom:1rem; }
+  .field label.switch-label, .switch-label{ display:flex; align-items:center; gap:.5rem; font-size:1rem; color:var(--text); cursor:pointer; min-height:32px; }
+  .field-hint, .photo-empty-hint{ font-size:.82rem; color:var(--text-muted); }
+  .settings-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.3rem; max-width:560px; display:flex; flex-direction:column; gap:.9rem; margin-bottom:1rem; box-shadow:var(--shadow); }
+  .settings-card .field{ margin-bottom:0; }
+  .segmented{ display:grid; grid-template-columns:repeat(3,1fr); gap:.3rem; background:var(--surface-2); border-radius:999px; padding:.3rem; }
+  .segmented button{ min-height:42px; border:none; border-radius:999px; background:none; color:var(--text); font-size:.95rem; cursor:pointer; }
+  .segmented button[aria-pressed="true"]{ background:var(--gold-grad); color:#000; font-weight:600; }
+  .settings-status{ font-size:.9rem; color:var(--text-muted); min-height:1.3em; }
+  .settings-status.is-error{ color:var(--danger); }
+  .purge-box, .person-tool{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.1rem; margin-bottom:.8rem; }
+  .purge-box{ display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; color:var(--text-muted); }
+  .person-tool-title{ font-family:var(--display); font-style:italic; font-size:1.1rem; }
+  .person-tool-row{ display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.7rem; }
+  .person-tool-row input{ flex:1 1 200px; }
+  .confirm-text{ color:var(--text-muted); line-height:1.5; }
+  .config-warning ul{ margin:.5rem 0 .2rem 1.2rem; } .config-warning summary{ cursor:pointer; min-height:32px; } .config-warning .icon-btn{ margin-top:.5rem; }
+  .config-warning{ border:1px solid var(--danger); border-radius:var(--radius); padding:.8rem 1rem; color:var(--danger); font-size:.9rem; margin-bottom:1.2rem; overflow-wrap:anywhere; }
+  .modal-actions{ display:flex; gap:.7rem; margin-top:1rem; justify-content:flex-end; flex-wrap:wrap; }
+  .modal-actions .btn{ flex:1 1 auto; min-width:120px; }
+  .photo-list{ display:flex; flex-direction:column; gap:.5rem; margin-top:.7rem; }
+  .photo-row{ display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:.5rem .6rem; }
+  .photo-row img{ width:48px; height:48px; border-radius:8px; object-fit:cover; }
+  .photo-row .photo-row-actions{ display:flex; gap:.3rem; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+
+  /* ---- téléphone et petite tablette ---- */
+  @media (max-width:820px){
+    #dashboard.show{ display:block; }
+    .sidebar{ position:fixed; top:auto; bottom:0; left:0; right:0; height:auto; padding:.35rem .3rem calc(.35rem + env(safe-area-inset-bottom)); border-right:none; border-top:1px solid rgba(212,176,42,.45); z-index:150; overflow:visible; }
+    .sidebar-brand, .sidebar-footer, .side-art, .lbl-long{ display:none; }
+    .nav{ display:grid; grid-template-columns:repeat(4,1fr); gap:.25rem; }
+    .nav-item{ position:relative; flex-direction:column; justify-content:center; gap:.15rem; padding:.3rem 0; min-height:52px; font-size:.82rem; text-align:center; }
+    .lbl-short{ display:block; }
+    .nav-badge{ position:absolute; top:2px; left:calc(50% + 6px); margin:0; }
+    .main{ padding:0 .9rem calc(6rem + env(safe-area-inset-bottom)); }
+    .topbar{ position:sticky; top:0; z-index:100; background:#0C0B09; margin:0 -.9rem 1.1rem; padding:.6rem .9rem; min-height:62px; border-bottom:1px solid rgba(212,176,42,.45); }
+    .top-brand{ display:block; position:relative; z-index:1; }
+    .top-only{ display:inline-flex; }
+    .topbar .round-btn{ background:#17150F; color:#EFEBE0; width:42px; height:42px; }
+    .top-wave{ right:0; height:100%; stroke:#D4B02A; opacity:.35; }
+
+    .table-wrap{ background:none; border:none; box-shadow:none; overflow:visible; }
+    table, tbody{ display:block; }
+    thead{ display:none; }
+    tbody tr{ display:block; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:.9rem; margin-bottom:.7rem; box-shadow:var(--shadow); }
+    tbody td{ display:block; border:none; padding:.15rem 0; }
+    .empty-row td{ padding:1.2rem .5rem; }
+    #catalogTableBody tr:not(.empty-row){ display:grid; grid-template-columns:88px minmax(0,1fr); column-gap:.9rem; align-content:start; }
+    #catalogTableBody td{ grid-column:2; }
+    #catalogTableBody td.c-img{ grid-column:1; grid-row:1 / span 4; }
+    #catalogTableBody .c-img .thumb{ width:88px; height:88px; }
+    #catalogTableBody td.c-type{ color:var(--text-muted); font-size:.9rem; }
+    #catalogTableBody td.c-act{ grid-column:1 / -1; margin-top:.5rem; }
+    #catalogTableBody td.empty-cell, #catalogTableBody .empty-row td{ grid-column:1 / -1; }
+    .c-act .icon-btn{ flex:1; min-height:44px; }
+    .a-name{ font-weight:600; font-size:1.1rem; }
+    td[data-label]{ display:flex; justify-content:space-between; gap:1rem; }
+    td[data-label]::before{ content:attr(data-label); color:var(--text-muted); }
+    .a-status select{ width:100%; margin:.4rem 0; }
+    .appt-actions .icon-btn{ flex:1 1 40%; min-height:44px; }
+    .row-actions .icon-btn{ min-height:44px; }
+    .modal-overlay{ padding:0; align-items:flex-end; }
+    .modal{ max-width:none; border-radius:22px 22px 0 0; padding:1.3rem 1.1rem calc(1.3rem + env(safe-area-inset-bottom)); max-height:92dvh; }
+    #itemModalOverlay .modal-actions{ position:sticky; bottom:-1.3rem; background:var(--surface); padding:.7rem 0; }
+  }
+  /* ---- tableau de bord, colonnes, messages (prompts 3-H2 et 6) ---- */
+  .dash-cards{ display:grid; grid-template-columns:repeat(4,1fr); gap:.8rem; margin-bottom:.8rem; }
+  .dash-card, .promo-card{ text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1rem; color:var(--text); cursor:pointer; box-shadow:var(--shadow); min-height:44px; }
+  .dash-card b{ display:block; font-family:var(--display); font-size:2rem; line-height:1.1; }
+  .dash-card span{ color:var(--text-muted); font-size:.95rem; }
+  .dash-card:hover, .promo-card:hover{ border-color:var(--gold-line); }
+  .promo-card{ width:100%; margin-bottom:1.2rem; font-size:1rem; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .promo-card.is-active{ border-color:var(--gold); background:var(--gold-soft); }
+  .dash-cols{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .dash-box{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.1rem; }
+  .dash-box h2{ font-family:var(--display); font-style:italic; font-size:1.2rem; padding-bottom:.5rem; margin-bottom:.4rem; border-bottom:1px solid var(--gold-line); }
+  .dash-box ul{ list-style:none; }
+  .dash-box li{ display:flex; justify-content:space-between; gap:.8rem; padding:.55rem 0; border-bottom:1px solid var(--border); }
+  .dash-box li:last-child{ border-bottom:none; }
+  .dash-box li small{ color:var(--text-muted); white-space:nowrap; font-size:.85rem; }
+  .filter-row{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-bottom:.4rem; }
+  .filter-row .chips{ flex:1 1 300px; min-width:0; }
+  .filter-row select{ margin-bottom:.8rem; }
+
+  .board{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; align-items:start; }
+  .col{ background:var(--surface-2); border-radius:var(--radius); padding:.6rem; min-height:120px; border:1px solid transparent; }
+  .col.drop{ border-color:var(--gold); }
+  .col h2{ font-size:1rem; font-weight:600; padding:.2rem .3rem .6rem; }
+  .appt{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:.8rem; margin-bottom:.6rem; display:flex; flex-direction:column; gap:.3rem; }
+  .appt[draggable="true"]{ cursor:grab; }
+  .appt strong{ font-size:1.05rem; overflow-wrap:anywhere; }
+  .appt small{ color:var(--text-muted); font-size:.92rem; }
+  .appt select{ width:100%; }
+  .col-empty{ color:var(--text-muted); font-size:.9rem; padding:.4rem .3rem; }
+  .board-error{ grid-column:1/-1; }
+  #apptFilters{ display:none; }
+
+  .toasts{ position:fixed; left:50%; transform:translateX(-50%); bottom:1.2rem; z-index:600; display:flex; flex-direction:column; gap:.5rem; width:min(94vw,440px); pointer-events:none; }
+  .toast{ pointer-events:auto; display:flex; align-items:center; gap:.8rem; background:#17150F; color:#EFEBE0; border:1px solid rgba(212,176,42,.55); border-radius:14px; padding:.7rem .9rem; animation:toastIn .3s cubic-bezier(.2,.9,.25,1.15); }
+  .toast.is-error{ border-color:#F3B0B0; }
+  .toast span{ flex:1; }
+  .toast button{ background:var(--gold-grad); color:#000; border:none; border-radius:999px; min-height:40px; padding:0 .9rem; font-weight:600; cursor:pointer; }
+  @keyframes toastIn{ from{ opacity:0; transform:translateY(12px); } }
+
+  .preview{ margin-bottom:1rem; border:1px solid var(--border); border-radius:14px; padding:.6rem .8rem; }
+  .preview summary{ cursor:pointer; min-height:36px; display:flex; align-items:center; }
+  .pv-card{ max-width:240px; margin:.6rem auto; border:1px solid var(--gold-line); border-radius:18px; overflow:hidden; background:var(--bg); position:relative; }
+  .pv-img{ aspect-ratio:1; background:var(--surface-2); width:100%; object-fit:cover; display:block; }
+  .pv-body{ padding:.7rem .8rem; }
+  .pv-body b{ display:block; overflow-wrap:anywhere; }
+  .pv-price{ color:var(--gold-text); font-weight:600; } .pv-old{ color:var(--text-muted); margin-right:.4rem; }
+  .pv-tag{ position:absolute; top:8px; right:8px; background:var(--gold-grad); color:#000; border-radius:999px; padding:.1rem .6rem; font-weight:700; font-size:.85rem; }
+
+  .btn, .icon-btn, .chip, .round-btn, .nav-item, .dash-card{ transition:transform .22s cubic-bezier(.2,.9,.25,1.15); }
+  .btn:active, .icon-btn:active, .chip:active, .round-btn:active, .dash-card:active{ transform:scale(.97); }
+  .segmented{ position:relative; }
+  .segmented::before{ content:""; position:absolute; top:.3rem; bottom:.3rem; left:.3rem; width:calc((100% - 1.2rem) / 3); border-radius:999px; background:var(--gold-grad); transition:transform .36s cubic-bezier(.2,.9,.25,1.15); }
+  html[data-theme-choice="light"] .segmented::before{ transform:translateX(calc(100% + .3rem)); }
+  html[data-theme-choice="dark"] .segmented::before{ transform:translateX(calc(200% + .6rem)); }
+  .segmented button, .segmented button[aria-pressed="true"]{ position:relative; background:none; }
+
+  @media (max-width:1100px){ .dash-cards{ grid-template-columns:repeat(2,1fr); } .board{ grid-template-columns:repeat(2,minmax(0,1fr)); } .dash-cols{ grid-template-columns:1fr; } }
+  @media (max-width:820px){
+    .nav{ grid-template-columns:repeat(5,1fr); }
+    .nav-item{ font-size:.74rem; }
+    #apptFilters{ display:flex; }
+    .board{ display:block; }
+    .col{ background:none; padding:0; min-height:0; }
+    .col.is-hidden{ display:none; }
+    .toasts{ bottom:calc(5.6rem + env(safe-area-inset-bottom)); }
+    thead{ display:block; position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .sidebar, .topbar{ background:rgba(12,11,9,.96); }
+  }
+  @media (max-width:820px) and (hover:hover){ .sidebar, .topbar{ background:rgba(12,11,9,.72); -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4); } }
+  @media (prefers-reduced-motion:reduce){ *, *::before{ transition:none !important; animation:none !important; } }
+  @media (prefers-reduced-transparency:reduce){ .sidebar, .topbar{ background:#0C0B09 !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; } }
+
+  /* Verre : reflets sur les touches, flou sur les barres et les fenêtres */
+  :is(.btn, .icon-btn, .chip, .round-btn, .logout-btn, .auth-btn, .status-select, .toast button){
+    box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.12), 0 3px 10px rgba(0,0,0,.14);
+  }
+  :is(.btn:not(.btn-outline), .chip[aria-pressed="true"], .auth-btn, .toast button){
+    background-image:linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.06) 48%, transparent 52%, rgba(255,255,255,.16)), var(--gold-grad);
+  }
+  :is(.btn-outline, .icon-btn, .chip:not([aria-pressed="true"]), .round-btn, .logout-btn){
+    background-image:linear-gradient(165deg, rgba(255,255,255,.2), rgba(255,255,255,.03) 48%, transparent 70%, rgba(255,255,255,.08));
+  }
+  .nav-item.active{ box-shadow:inset 0 1px 1px rgba(255,255,255,.35), inset 0 0 0 1px rgba(212,176,42,.35); }
+  @supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+    .modal{ background:color-mix(in srgb, var(--surface) 86%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); box-shadow:inset 1px 1px 1px rgba(255,255,255,.25), 0 18px 50px rgba(0,0,0,.4); }
+    .toast{ background:rgba(23,21,15,.82); -webkit-backdrop-filter:blur(14px) saturate(1.6); backdrop-filter:blur(14px) saturate(1.6); }
+    @media (max-width:820px){ .sidebar, .topbar{ background:rgba(12,11,9,.72); -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8); } }
+  }
+  @media (prefers-reduced-transparency:reduce){ .modal{ background:var(--surface); } .sidebar, .topbar, .toast{ background:#0C0B09; } .modal, .toast, .sidebar, .topbar{ -webkit-backdrop-filter:none; backdrop-filter:none; } }
+</style>
+</head>
+<body>
+<div class="toasts" id="toasts"></div>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="plSpriteGrad" gradientUnits="userSpaceOnUse" x1="497.65" y1="545.25" x2="657.39" y2="487.11"><stop offset="0%" stop-color="#B18F26"/><stop offset="25%" stop-color="#B2912A"/><stop offset="50%" stop-color="#BEA33A"/><stop offset="75%" stop-color="#CFC55C"/><stop offset="100%" stop-color="#D5D163"/></linearGradient></defs><symbol id="pl-symbol" viewBox="491 430 183 173"><g><path d="M 587.07,449.69 A 67.17,67.17 0 1 0 629.26,559.01" fill="none" stroke="url(#plSpriteGrad)" stroke-width="29.7" stroke-linecap="butt"/></g><g fill="#DAD462"><circle cx="617.2" cy="459.1" r="24"/><circle cx="644.4" cy="530.5" r="24"/></g></symbol><symbol id="pl-logo" viewBox="195 430 694 239"><g fill="currentColor"><g transform="translate(190,420) scale(0.3333333333333333)"><g transform="translate(0.000000,780.000000) scale(0.100000,-0.100000)"
+fill="currentColor" stroke="none"><path d="M275 6858 c-3 -7 -4 -755 -3 -1663 l3 -1650 235 0 235 0 3 650 2 650
+67 67 c37 38 75 68 83 68 9 0 29 14 45 30 16 17 36 30 46 30 9 0 22 7 29 15 7
+8 20 15 30 15 10 0 23 7 30 15 7 8 20 15 30 15 10 0 23 7 30 15 7 8 27 15 45
+15 18 0 38 7 45 15 7 8 27 15 45 15 18 0 38 7 45 15 8 9 30 15 60 15 30 0 52
+6 60 15 9 11 35 15 105 15 70 0 96 4 105 15 11 13 60 15 330 15 270 0 319 2
+330 15 8 9 30 15 60 15 30 0 52 6 60 15 7 8 20 15 30 15 10 0 23 7 30 15 7 8
+27 15 44 15 23 0 41 9 61 30 16 17 36 30 45 30 20 0 210 191 210 211 0 9 7 22
+15 29 8 7 15 20 15 30 0 10 7 23 15 30 8 7 15 20 15 30 0 10 7 23 15 30 9 8
+15 30 15 60 0 30 6 52 15 60 12 10 15 40 15 150 0 110 -3 140 -15 150 -8 7
+-15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -8 7
+-15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 20 -15 29 0 21 -190 211 -211 211
+-8 0 -28 14 -44 30 -16 17 -36 30 -46 30 -9 0 -22 7 -29 15 -7 8 -20 15 -30
+15 -10 0 -23 7 -30 15 -7 8 -27 15 -45 15 -18 0 -38 7 -45 15 -7 8 -27 15 -45
+15 -18 0 -38 7 -45 15 -9 10 -32 15 -75 15 -43 0 -66 5 -75 15 -11 13 -127 15
+-932 15 -726 0 -920 -3 -923 -12z m1765 -33 c8 -9 30 -15 60 -15 30 0 52 -6
+60 -15 7 -8 20 -15 29 -15 9 0 37 -20 61 -45 24 -25 51 -45 59 -45 20 0 61
+-40 61 -60 0 -9 20 -36 45 -60 25 -24 45 -51 45 -60 0 -9 14 -29 30 -45 21
+-20 30 -38 30 -61 0 -17 7 -37 15 -44 8 -7 15 -27 15 -45 0 -18 7 -38 15 -45
+12 -10 15 -43 15 -180 0 -137 -3 -170 -15 -180 -9 -8 -15 -30 -15 -60 0 -30
+-6 -52 -15 -60 -8 -7 -15 -20 -15 -30 0 -10 -7 -23 -15 -30 -8 -7 -15 -20 -15
+-30 0 -10 -7 -23 -15 -30 -8 -7 -15 -20 -15 -29 0 -20 -160 -181 -180 -181 -9
+0 -29 -13 -45 -30 -16 -16 -36 -30 -46 -30 -9 0 -22 -7 -29 -15 -7 -8 -20 -15
+-30 -15 -10 0 -23 -7 -30 -15 -7 -8 -27 -15 -45 -15 -18 0 -38 -7 -45 -15 -8
+-9 -30 -15 -60 -15 -30 0 -52 -6 -60 -15 -10 -12 -40 -15 -150 -15 -110 0
+-140 -3 -150 -15 -9 -11 -33 -15 -90 -15 -57 0 -81 -4 -90 -15 -8 -9 -30 -15
+-60 -15 -30 0 -52 -6 -60 -15 -7 -8 -27 -15 -45 -15 -18 0 -38 -7 -45 -15 -7
+-8 -27 -15 -45 -15 -18 0 -38 -7 -45 -15 -7 -8 -20 -15 -30 -15 -10 0 -23 -7
+-30 -15 -7 -8 -20 -15 -29 -15 -10 0 -30 -13 -46 -30 -16 -16 -36 -30 -45 -30
+-9 0 -29 -13 -45 -30 -16 -16 -36 -30 -46 -30 -9 0 -22 -7 -29 -15 -7 -9 -23
+-15 -34 -13 l-21 3 -3 930 c-1 512 0 936 3 943 3 9 140 12 638 12 552 0 636
+-2 647 -15z M3277 6264 c-4 -4 -7 -609 -7 -1344 l0 -1337 23 -21 c23 -22 30
+-22 223 -20 l199 3 0 1360 0 1360 -216 3 c-118 1 -218 -1 -222 -4z M5340 6255
+c-9 -10 -32 -15 -75 -15 -43 0 -66 -5 -75 -15 -8 -9 -30 -15 -60 -15 -30 0
+-52 -6 -60 -15 -7 -8 -20 -15 -30 -15 -10 0 -23 -7 -30 -15 -7 -8 -27 -15 -45
+-15 -18 0 -38 -7 -45 -15 -7 -8 -20 -15 -29 -15 -10 0 -30 -13 -46 -30 -16
+-16 -36 -30 -46 -30 -9 0 -22 -7 -29 -15 -7 -8 -20 -15 -29 -15 -10 0 -30 -13
+-46 -30 -16 -16 -36 -30 -45 -30 -20 0 -270 -250 -270 -271 0 -8 -13 -28 -30
+-44 -16 -16 -30 -36 -30 -45 0 -9 -13 -29 -30 -45 -16 -16 -30 -36 -30 -46 0
+-9 -7 -22 -15 -29 -8 -7 -15 -20 -15 -30 0 -10 -7 -23 -15 -30 -8 -7 -15 -27
+-15 -45 0 -18 -7 -38 -15 -45 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -10
+-9 -15 -32 -15 -75 0 -43 -5 -66 -15 -75 -12 -10 -15 -43 -15 -180 0 -137 3
+-170 15 -180 10 -9 15 -32 15 -75 0 -43 5 -66 15 -75 8 -7 15 -27 15 -45 0
+-18 7 -38 15 -45 8 -7 15 -27 15 -45 0 -18 7 -38 15 -45 8 -7 15 -20 15 -30 0
+-10 7 -23 15 -30 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -20 15 -29 0
+-9 20 -37 45 -61 25 -24 45 -51 45 -60 0 -20 250 -270 271 -270 8 0 35 -20 59
+-45 24 -25 52 -45 61 -45 9 0 22 -7 29 -15 7 -8 20 -15 30 -15 10 0 23 -7 30
+-15 7 -8 20 -15 30 -15 10 0 23 -7 30 -15 7 -8 20 -15 30 -15 10 0 23 -7 30
+-15 7 -8 27 -15 45 -15 18 0 38 -7 45 -15 7 -8 27 -15 45 -15 18 0 38 -7 45
+-15 8 -9 30 -15 60 -15 30 0 52 -6 60 -15 9 -11 35 -15 105 -15 70 0 96 -4
+105 -15 9 -11 33 -15 90 -15 57 0 81 4 90 15 10 12 37 15 120 15 83 0 110 3
+120 15 8 9 30 15 60 15 30 0 52 6 60 15 7 8 27 15 45 15 18 0 38 7 45 15 7 8
+27 15 45 15 18 0 38 7 45 15 7 8 20 15 30 15 10 0 23 7 30 15 7 8 20 15 30 15
+10 0 23 7 30 15 7 8 20 15 30 15 10 0 23 7 30 15 7 8 20 15 29 15 9 0 37 20
+61 45 24 25 51 45 60 45 20 0 270 250 270 271 0 8 14 28 30 44 17 16 30 36 30
+45 0 9 14 29 30 45 17 16 30 36 30 46 0 9 7 22 15 29 8 7 15 27 15 45 0 18 7
+38 15 45 23 19 19 73 -8 98 -13 12 -30 22 -39 22 -9 0 -21 7 -28 15 -7 8 -20
+15 -30 15 -10 0 -23 7 -30 15 -7 8 -20 15 -30 15 -10 0 -23 7 -30 15 -7 8 -20
+15 -29 15 -10 0 -30 14 -46 30 -16 17 -36 30 -46 30 -9 0 -22 7 -29 15 -7 8
+-21 15 -32 15 -10 0 -21 7 -24 15 -4 8 -12 15 -20 15 -11 0 -14 -19 -14 -84 0
+-62 -4 -87 -15 -96 -9 -8 -15 -30 -15 -60 0 -30 -6 -52 -15 -60 -8 -7 -15 -27
+-15 -45 0 -18 -7 -38 -15 -45 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -8
+-7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -8 -7 -15 -20 -15 -30 0 -10 -7 -23
+-15 -30 -8 -7 -15 -20 -15 -29 0 -10 -13 -30 -30 -46 -16 -16 -30 -36 -30 -45
+0 -8 -27 -42 -60 -75 -33 -33 -60 -67 -60 -75 0 -20 -41 -60 -61 -60 -8 0 -35
+-20 -59 -45 -24 -25 -51 -45 -60 -45 -9 0 -29 -13 -45 -30 -20 -21 -38 -30
+-61 -30 -17 0 -37 -7 -44 -15 -7 -8 -27 -15 -45 -15 -18 0 -38 -7 -45 -15 -10
+-12 -43 -15 -180 -15 -137 0 -170 3 -180 15 -7 8 -27 15 -45 15 -18 0 -38 7
+-45 15 -7 8 -20 15 -30 15 -10 0 -23 7 -30 15 -7 8 -20 15 -29 15 -9 0 -37 20
+-61 45 -24 25 -51 45 -60 45 -20 0 -150 131 -150 151 0 8 -13 28 -30 44 -16
+16 -30 36 -30 45 0 9 -13 29 -30 45 -16 16 -30 36 -30 46 0 9 -7 22 -15 29 -8
+7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7
+-15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -9 8
+-15 30 -15 60 0 30 -6 52 -15 60 -12 10 -15 37 -15 120 0 83 -3 110 -15 120
+-12 10 -15 37 -15 120 0 83 3 110 15 120 12 10 15 37 15 120 0 83 3 110 15
+120 9 8 15 30 15 60 0 30 6 52 15 60 8 7 15 27 15 45 0 18 7 38 15 45 8 7 15
+20 15 30 0 10 7 23 15 30 8 7 15 27 15 45 0 18 7 38 15 45 8 7 15 20 15 30 0
+10 7 23 15 30 8 7 15 20 15 29 0 10 14 30 30 46 17 16 30 36 30 45 0 20 281
+300 301 300 9 0 22 7 29 15 7 8 20 15 30 15 10 0 23 7 30 15 7 8 20 15 30 15
+10 0 23 7 30 15 8 9 30 15 60 15 30 0 52 6 60 15 10 12 38 15 135 15 97 0 125
+-3 135 -15 8 -9 30 -15 60 -15 30 0 52 -6 60 -15 7 -8 20 -15 30 -15 10 0 23
+-7 30 -15 7 -8 20 -15 29 -15 10 0 30 -13 46 -30 16 -16 36 -30 45 -30 20 0
+240 -220 240 -241 0 -8 14 -28 30 -44 17 -16 30 -36 30 -46 0 -9 7 -22 15 -29
+8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30
+8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -27 15 -45 0 -18 7 -38 15 -45
+8 -7 15 -27 15 -45 0 -18 7 -38 15 -45 10 -9 15 -32 15 -75 0 -44 5 -66 15
+-75 12 -10 15 -29 13 -79 l-3 -66 -820 -5 -820 -5 0 -25 0 -25 1075 0 1075 0
+3 96 c2 77 0 99 -13 109 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 27
+-15 45 0 18 -7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 20
+-15 30 0 10 -7 23 -15 30 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 20
+-15 29 0 9 -20 37 -45 61 -25 24 -45 51 -45 60 0 20 -190 210 -211 210 -8 0
+-35 20 -59 45 -24 25 -52 45 -61 45 -9 0 -22 7 -29 15 -7 8 -20 15 -30 15 -10
+0 -23 7 -30 15 -7 8 -20 15 -30 15 -10 0 -23 7 -30 15 -7 8 -20 15 -30 15 -10
+0 -23 7 -30 15 -7 8 -20 15 -30 15 -10 0 -23 7 -30 15 -7 8 -27 15 -45 15 -18
+0 -38 7 -45 15 -7 8 -27 15 -45 15 -18 0 -38 7 -45 15 -8 9 -30 15 -60 15 -30
+0 -52 6 -60 15 -10 13 -53 15 -270 15 -217 0 -260 -2 -270 -15z M7445 6258
+c-3 -7 -4 -620 -3 -1363 l3 -1350 199 -3 c193 -2 200 -2 223 20 l23 21 0 979
+c0 861 -2 979 -15 984 -8 4 -15 12 -15 19 0 7 7 15 15 19 8 3 15 14 15 24 0
+11 7 25 15 32 8 7 15 20 15 29 0 21 160 181 181 181 9 0 22 7 29 15 7 8 20 15
+30 15 10 0 23 7 30 15 7 8 20 15 30 15 10 0 23 7 30 15 8 9 30 15 60 15 30 0
+52 6 60 15 9 10 32 15 75 15 43 0 66 -5 75 -15 9 -10 32 -15 75 -15 43 0 66
+-5 75 -15 7 -8 27 -15 45 -15 18 0 38 -7 45 -15 7 -8 20 -15 30 -15 10 0 23
+-7 30 -15 7 -8 20 -15 29 -15 10 0 30 -13 46 -30 16 -16 36 -30 45 -30 9 0 49
+-34 89 -75 40 -41 77 -75 82 -75 5 0 9 11 9 24 0 13 7 29 15 36 8 7 15 20 15
+30 0 10 7 23 15 30 8 7 15 27 15 45 0 18 7 38 15 45 8 7 15 27 15 45 0 18 7
+38 15 45 8 7 15 20 15 30 0 10 7 23 15 30 12 10 15 28 13 64 -3 44 -6 51 -25
+54 -12 2 -27 10 -33 18 -7 8 -20 14 -30 14 -10 0 -23 7 -30 15 -7 8 -20 15
+-30 15 -10 0 -23 7 -30 15 -7 8 -27 15 -45 15 -18 0 -38 7 -45 15 -9 10 -32
+15 -75 15 -43 0 -66 5 -75 15 -10 12 -37 15 -120 15 -83 0 -110 -3 -120 -15
+-8 -9 -30 -15 -60 -15 -30 0 -52 -6 -60 -15 -7 -8 -27 -15 -45 -15 -18 0 -38
+-7 -45 -15 -7 -8 -20 -15 -29 -15 -10 0 -30 -13 -46 -30 -16 -16 -36 -30 -45
+-30 -8 0 -42 -27 -75 -60 -33 -33 -67 -60 -75 -60 -20 0 -60 -41 -60 -61 0 -8
+-27 -41 -60 -74 -33 -33 -60 -67 -60 -75 0 -23 -45 -62 -67 -58 -23 4 -29 41
+-8 58 19 16 20 49 0 56 -8 4 -15 12 -15 19 0 7 7 15 15 19 8 3 15 14 15 24 0
+11 -7 25 -15 32 -8 7 -15 20 -15 30 0 10 7 23 15 30 12 10 15 37 15 119 0 156
+8 151 -243 151 -149 0 -199 -3 -202 -12z"/></g></g></g><g fill="currentColor"><g transform="translate(190,420) scale(0.3333333333333333)"><g transform="translate(0.000000,780.000000) scale(0.100000,-0.100000)"
+fill="currentColor" stroke="none"><path d="M20002 6847 c-16 -17 -22 -36 -22 -69 0 -28 -6 -50 -15 -58 -8 -7
+-15 -27 -15 -45 0 -18 -7 -38 -15 -45 -9 -8 -15 -30 -15 -60 0 -30 -6 -52 -15
+-60 -9 -8 -15 -30 -15 -60 0 -30 -6 -52 -15 -60 -8 -7 -15 -27 -15 -45 0 -18
+-6 -38 -14 -45 -8 -6 -16 -21 -18 -33 -3 -20 -10 -22 -69 -25 -50 -2 -69 1
+-79 13 -18 22 -431 23 -450 0 -9 -10 -32 -15 -75 -15 -43 0 -66 -5 -75 -15 -8
+-9 -30 -15 -60 -15 -30 0 -52 -6 -60 -15 -7 -8 -27 -15 -45 -15 -18 0 -38 -7
+-45 -15 -7 -8 -20 -15 -30 -15 -10 0 -23 -7 -30 -15 -7 -8 -20 -15 -30 -15
+-10 0 -23 -7 -30 -15 -7 -8 -20 -15 -30 -15 -10 0 -23 -7 -30 -15 -7 -8 -20
+-15 -29 -15 -10 0 -30 -13 -46 -30 -16 -16 -36 -30 -45 -30 -20 0 -300 -280
+-300 -301 0 -8 -13 -28 -30 -44 -16 -16 -30 -36 -30 -46 0 -9 -7 -22 -15 -29
+-8 -7 -15 -20 -15 -30 0 -10 -7 -23 -15 -30 -8 -7 -15 -20 -15 -30 0 -10 -7
+-23 -15 -30 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -10 -9 -15 -32 -15
+-75 0 -43 -5 -66 -15 -75 -12 -10 -15 -38 -15 -135 0 -97 3 -125 15 -135 10
+-9 15 -32 15 -75 0 -43 5 -66 15 -75 8 -7 15 -27 15 -45 0 -18 7 -38 15 -45 8
+-7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8
+-7 15 -20 15 -29 0 -10 14 -30 30 -46 17 -16 30 -36 30 -45 0 -20 280 -300
+301 -300 8 0 28 -13 44 -30 16 -16 36 -30 46 -30 9 0 22 -7 29 -15 7 -8 20
+-15 30 -15 10 0 23 -7 30 -15 7 -8 20 -15 30 -15 10 0 23 -7 30 -15 7 -8 27
+-15 45 -15 18 0 38 -7 45 -15 7 -8 20 -15 30 -15 10 0 23 -7 30 -15 8 -9 30
+-15 59 -15 41 -1 91 -24 91 -43 0 -13 -106 -107 -121 -107 -8 0 -28 -13 -44
+-30 -16 -16 -36 -30 -44 -30 -17 0 -151 -126 -151 -141 0 -16 106 -10 120 6 8
+9 30 15 60 15 30 0 52 6 60 15 7 8 27 15 45 15 18 0 38 7 45 15 8 9 30 15 60
+15 30 0 52 6 60 15 10 12 47 15 210 15 163 0 200 -3 210 -15 9 -10 32 -15 75
+-15 43 0 66 -5 75 -15 7 -8 20 -15 30 -15 10 0 23 -7 30 -15 7 -8 20 -15 30
+-15 10 0 23 -7 30 -15 7 -8 20 -15 29 -15 21 0 121 -100 121 -122 0 -8 7 -21
+15 -28 8 -7 15 -27 15 -45 0 -18 7 -38 15 -45 8 -7 15 -27 15 -45 0 -18 -7
+-38 -15 -45 -9 -8 -15 -30 -15 -60 0 -30 -6 -52 -15 -60 -8 -7 -15 -20 -15
+-30 0 -10 -7 -23 -15 -30 -8 -7 -15 -20 -15 -29 0 -10 -14 -30 -30 -46 -42
+-41 -37 -69 13 -73 22 -2 41 -10 44 -18 7 -18 29 -18 37 1 4 12 43 15 238 17
+l233 3 3 37 c2 20 10 42 18 48 21 18 21 312 -1 330 -8 7 -15 20 -15 30 0 10
+-7 23 -15 30 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 20 -15 29 0 21
+-160 181 -181 181 -9 0 -22 7 -29 15 -7 8 -20 15 -30 15 -10 0 -23 7 -30 15
+-7 8 -27 15 -45 15 -18 0 -38 7 -45 15 -8 9 -30 15 -60 15 -30 0 -52 6 -60 15
+-19 23 -461 22 -480 0 -10 -13 -32 -15 -109 -13 -83 3 -96 5 -99 21 -2 10 3
+26 11 35 8 9 17 26 19 37 3 19 12 20 145 23 109 2 144 6 153 17 9 11 34 15 90
+15 57 0 81 4 90 15 8 9 30 15 60 15 30 0 52 6 60 15 7 8 20 15 30 15 10 0 23
+7 30 15 7 8 27 15 45 15 18 0 38 7 45 15 7 8 20 15 30 15 10 0 23 7 30 15 7 8
+20 15 30 15 10 0 23 7 30 15 7 8 20 15 29 15 10 0 30 14 46 30 16 17 36 30 45
+30 20 0 300 280 300 301 0 8 14 28 30 44 17 16 30 36 30 46 0 9 7 22 15 29 8
+7 15 20 15 30 0 10 7 23 15 30 8 7 15 20 15 30 0 10 7 23 15 30 8 7 15 27 15
+45 0 18 7 38 15 45 10 9 15 32 15 75 0 43 5 66 15 75 12 10 15 38 15 135 0 97
+-3 125 -15 135 -10 9 -15 32 -15 75 0 43 -5 66 -15 75 -8 7 -15 27 -15 45 0
+18 -7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 20 -15 30 0
+10 -7 23 -15 30 -8 7 -15 20 -15 29 0 10 -13 30 -30 46 -16 16 -30 36 -30 45
+0 20 -280 300 -301 300 -8 0 -28 14 -44 30 -16 17 -36 30 -46 30 -9 0 -22 7
+-29 15 -7 8 -20 15 -30 15 -10 0 -23 7 -30 15 -7 8 -20 15 -30 15 -10 0 -23 7
+-30 15 -7 8 -27 15 -45 15 -18 0 -38 6 -45 14 -6 8 -28 16 -48 18 -74 6 -60
+26 213 298 140 140 255 262 255 271 0 9 20 35 45 58 25 23 45 46 45 51 0 6
+-93 10 -248 10 -247 0 -249 0 -270 -23z m-442 -622 c8 -9 30 -15 60 -15 30 0
+52 -6 60 -15 7 -8 20 -15 30 -15 10 0 23 -7 30 -15 7 -8 20 -15 30 -15 10 0
+23 -7 30 -15 7 -8 20 -15 29 -15 10 0 30 -13 46 -30 16 -16 36 -30 44 -30 20
+0 121 -100 121 -120 0 -9 20 -36 45 -60 25 -24 45 -51 45 -60 0 -9 14 -29 30
+-45 21 -20 30 -38 30 -61 0 -17 7 -37 15 -44 8 -7 15 -20 15 -30 0 -10 7 -23
+15 -30 8 -7 15 -27 15 -45 0 -18 7 -38 15 -45 8 -7 15 -27 15 -45 0 -18 7 -38
+15 -45 10 -9 15 -32 15 -75 0 -43 5 -66 15 -75 12 -10 15 -45 15 -195 0 -150
+-3 -185 -15 -195 -10 -9 -15 -32 -15 -75 0 -43 -5 -66 -15 -75 -9 -8 -15 -30
+-15 -60 0 -30 -6 -52 -15 -60 -8 -7 -15 -20 -15 -30 0 -10 -7 -23 -15 -30 -8
+-7 -15 -20 -15 -30 0 -10 -7 -23 -15 -30 -8 -7 -15 -20 -15 -30 0 -10 -7 -23
+-15 -30 -8 -7 -15 -20 -15 -30 0 -10 -7 -23 -15 -30 -8 -7 -15 -20 -15 -29 0
+-9 -20 -37 -45 -61 -25 -24 -45 -51 -45 -59 0 -21 -100 -121 -120 -121 -9 0
+-29 -13 -45 -30 -16 -16 -36 -30 -46 -30 -9 0 -22 -7 -29 -15 -7 -8 -20 -15
+-30 -15 -10 0 -23 -7 -30 -15 -7 -8 -20 -15 -30 -15 -10 0 -23 -7 -30 -15 -9
+-10 -32 -15 -75 -15 -43 0 -66 -5 -75 -15 -9 -10 -32 -15 -75 -15 -43 0 -66 5
+-75 15 -9 10 -32 15 -75 15 -43 0 -66 5 -75 15 -7 8 -20 15 -30 15 -10 0 -23
+7 -30 15 -7 8 -20 15 -30 15 -10 0 -23 7 -30 15 -7 8 -20 15 -29 15 -10 0 -30
+14 -46 30 -16 17 -36 30 -44 30 -20 0 -121 100 -121 120 0 9 -20 36 -45 60
+-25 24 -45 51 -45 60 0 9 -13 29 -30 45 -16 16 -30 36 -30 46 0 9 -7 22 -15
+29 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15
+30 -9 8 -15 30 -15 60 0 30 -6 52 -15 60 -10 9 -15 32 -15 75 0 43 -5 66 -15
+75 -12 10 -15 45 -15 195 0 150 3 185 15 195 10 9 15 32 15 75 0 43 5 66 15
+75 8 7 15 27 15 45 0 18 7 38 15 45 8 7 15 27 15 45 0 18 7 38 15 45 8 7 15
+20 15 30 0 10 7 23 15 30 8 7 15 27 15 44 0 23 9 41 30 61 17 16 30 36 30 45
+0 9 20 36 45 60 25 24 45 51 45 59 0 21 100 121 120 121 9 0 29 14 45 30 16
+17 36 30 46 30 9 0 22 7 29 15 7 8 20 15 30 15 10 0 23 7 30 15 7 8 20 15 30
+15 10 0 23 7 30 15 8 9 30 15 60 15 30 0 52 6 60 15 9 11 35 15 105 15 70 0
+96 -4 105 -15z M14555 6258 c-3 -7 -4 -620 -3 -1363 l3 -1350 220 0 220 0 0
+1360 0 1360 -218 3 c-169 2 -219 0 -222 -10z M15515 6258 c-3 -7 -4 -620 -3
+-1363 l3 -1350 199 -3 c193 -2 200 -2 223 20 l23 21 0 1008 c0 882 2 1008 15
+1019 8 7 15 21 15 32 0 11 14 31 30 45 17 13 30 32 30 42 0 9 20 37 45 61 25
+24 45 51 45 60 0 20 101 120 122 120 8 0 21 7 28 15 7 8 20 15 29 15 10 0 30
+14 46 30 16 17 36 30 46 30 9 0 22 7 29 15 7 8 27 15 45 15 18 0 38 7 45 15
+10 12 40 15 150 15 110 0 140 -3 150 -15 7 -8 20 -15 30 -15 10 0 23 -7 30
+-15 7 -8 20 -15 30 -15 10 0 23 -7 30 -15 7 -8 20 -15 29 -15 21 0 121 -100
+121 -121 0 -8 14 -28 30 -44 17 -16 30 -36 30 -46 0 -9 7 -22 15 -29 8 -7 15
+-27 15 -45 0 -18 7 -38 15 -45 13 -11 15 -142 15 -1064 l0 -1053 23 -21 c23
+-22 29 -22 253 -20 l229 3 3 951 c2 837 0 953 -13 964 -10 9 -15 32 -15 75 0
+43 -5 66 -15 75 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 27 -15 45 0
+18 -7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 20 -15 29 0
+10 -13 30 -30 46 -16 16 -30 36 -30 45 0 20 -101 120 -121 120 -8 0 -28 14
+-44 30 -16 17 -36 30 -45 30 -9 0 -29 14 -45 30 -20 21 -38 30 -61 30 -17 0
+-37 7 -44 15 -9 10 -32 15 -75 15 -43 0 -66 5 -75 15 -10 12 -38 15 -135 15
+-97 0 -125 -3 -135 -15 -9 -10 -32 -15 -75 -15 -43 0 -66 -5 -75 -15 -7 -8
+-20 -15 -30 -15 -10 0 -23 -7 -30 -15 -7 -8 -27 -15 -44 -15 -23 0 -41 -9 -61
+-30 -16 -16 -36 -30 -45 -30 -9 0 -29 -13 -45 -30 -16 -16 -36 -30 -45 -30
+-20 0 -150 -130 -150 -151 0 -8 -20 -35 -45 -59 -25 -24 -45 -51 -45 -60 0 -9
+-13 -29 -30 -45 -16 -16 -30 -39 -30 -52 0 -14 -6 -23 -15 -23 -13 0 -15 38
+-15 278 0 278 0 279 -23 300 -22 21 -32 22 -220 22 -149 0 -199 -3 -202 -12z"/></g></g></g><g fill="currentColor"><g transform="translate(190,420) scale(0.3333333333333333)"><g transform="translate(0.000000,780.000000) scale(0.100000,-0.100000)"
+fill="currentColor" stroke="none"><path d="M14705 2778 c-3 -7 -4 -533 -3 -1168 l3 -1155 895 0 895 0 3 222 c1
+136 -1 223 -7 223 -5 0 -35 -27 -67 -60 -31 -33 -65 -60 -74 -60 -9 0 -29 -14
+-45 -30 -16 -17 -36 -30 -46 -30 -9 0 -22 -7 -29 -15 -7 -8 -20 -15 -30 -15
+-10 0 -23 -7 -30 -15 -7 -8 -27 -15 -45 -15 -18 0 -38 -7 -45 -15 -7 -8 -20
+-15 -30 -15 -10 0 -23 -7 -30 -15 -7 -8 -27 -15 -45 -15 -18 0 -38 -7 -45 -15
+-7 -8 -27 -15 -45 -15 -18 0 -38 -7 -45 -15 -8 -9 -30 -15 -60 -15 -30 0 -52
+-6 -60 -15 -9 -11 -33 -15 -90 -15 -57 0 -81 -4 -90 -15 -11 -13 -47 -15 -244
+-13 l-231 3 -5 1150 -5 1150 -173 3 c-132 2 -174 0 -177 -10z M17407 2783
+c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
+-15 -25 0 -14 -7 -28 -15 -31 -10 -4 -15 -20 -15 -45 0 -26 -5 -42 -15 -45 -8
+-4 -15 -17 -15 -30 0 -14 -7 -27 -15 -30 -8 -4 -15 -17 -15 -30 0 -14 -7 -27
+-15 -30 -10 -4 -15 -20 -15 -45 0 -26 -5 -42 -15 -45 -8 -4 -15 -17 -15 -30 0
+-14 -7 -27 -15 -30 -10 -4 -15 -20 -15 -45 0 -26 -5 -42 -15 -45 -8 -4 -15
+-17 -15 -30 0 -14 -7 -27 -15 -30 -10 -4 -15 -20 -15 -45 0 -26 -5 -42 -15
+-45 -8 -4 -15 -17 -15 -30 0 -14 -7 -27 -15 -30 -8 -4 -15 -16 -15 -29 0 -12
+-7 -28 -15 -35 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -8 -7 -15 -20 -15
+-30 0 -10 -7 -23 -15 -30 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -8 -7
+-15 -20 -15 -30 0 -10 -7 -23 -15 -30 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15
+-45 -8 -7 -15 -20 -15 -30 0 -10 -7 -23 -15 -30 -8 -7 -15 -20 -15 -30 0 -10
+-7 -23 -15 -30 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -8 -7 -15 -20 -15
+-30 0 -10 -7 -23 -15 -30 -8 -7 -15 -20 -15 -30 0 -10 -7 -23 -15 -30 -8 -7
+-15 -27 -15 -45 0 -18 -7 -38 -15 -45 -8 -7 -15 -20 -15 -30 0 -10 -7 -23 -15
+-30 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -8 -7 -15 -20 -15 -30 0 -10
+-7 -23 -15 -30 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -8 -7 -15 -20 -15
+-30 0 -10 -7 -23 -15 -30 -8 -7 -15 -20 -15 -30 0 -10 -7 -23 -16 -30 -10 -9
+-14 -26 -12 -49 l3 -36 220 0 220 0 3 66 c2 50 -1 69 -13 79 -21 17 -21 132 0
+150 10 9 15 32 15 75 0 43 5 66 15 75 8 7 15 27 15 45 0 18 7 38 15 45 8 7 15
+20 15 30 0 10 7 23 15 30 8 7 15 20 15 30 0 10 7 23 15 30 8 7 15 20 15 29 0
+21 220 241 241 241 9 0 22 7 29 15 7 8 20 15 30 15 10 0 23 7 30 15 7 8 27 15
+45 15 18 0 38 7 45 15 18 21 285 22 297 1 4 -8 26 -16 48 -18 38 -3 40 -5 43
+-40 2 -20 10 -42 18 -48 8 -7 14 -20 14 -30 0 -10 7 -23 15 -30 8 -7 15 -27
+15 -45 0 -18 7 -38 15 -45 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -20
+15 -30 0 -10 7 -23 15 -30 8 -7 15 -27 15 -45 0 -18 7 -38 15 -45 8 -7 15 -27
+15 -45 0 -18 7 -38 15 -45 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -20
+15 -30 0 -10 7 -23 15 -30 8 -7 15 -27 15 -45 0 -18 7 -38 15 -45 8 -7 15 -20
+15 -30 0 -10 7 -23 15 -30 8 -7 15 -27 15 -45 0 -18 6 -38 14 -45 8 -6 16 -28
+18 -48 l3 -37 175 0 175 0 3 36 c2 23 -2 40 -12 49 -9 7 -16 20 -16 30 0 10
+-7 23 -15 30 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 20 -15 30 0 10
+-7 23 -15 30 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 20 -15 30 0 10
+-7 23 -15 30 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 20 -15 30 0 10
+-7 23 -15 30 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 20 -15 30 0 10
+-7 23 -15 30 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 27 -15 45 0 18
+-7 38 -15 45 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 20 -15 30 0 10
+-7 23 -15 30 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 27 -15 45 0 18
+-7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 27 -15 45 0 18
+-7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 27 -15 45 0 18
+-7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 27 -15 45 0 18
+-7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 27 -15 45 0 18
+-7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 27 -15 45 0 18
+-7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 27 -15 45 0 18
+-7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15 27 -15 45 0 18
+-7 38 -15 45 -8 7 -15 20 -15 29 0 10 -10 27 -23 39 -22 21 -33 22 -173 22
+-83 0 -154 -3 -157 -7z m81 -260 c2 -12 10 -27 18 -33 8 -7 14 -27 14 -45 0
+-18 7 -38 15 -45 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -27 15 -45 0
+-18 7 -38 15 -45 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -27 15 -45 0
+-18 7 -38 15 -45 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -27 15 -45 0
+-18 7 -38 15 -45 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -27 15 -45 0
+-18 7 -38 15 -45 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -27 15 -45 0
+-18 7 -38 15 -45 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 8 -7 15 -20 15 -30 0
+-10 7 -23 15 -30 9 -7 15 -23 13 -34 -4 -26 -45 -35 -54 -12 -5 12 -22 16 -74
+16 -48 0 -71 4 -80 15 -8 9 -30 15 -60 15 -30 0 -52 -6 -60 -15 -9 -11 -33
+-15 -90 -15 -57 0 -81 -4 -90 -15 -7 -8 -20 -15 -30 -15 -10 0 -23 -7 -30 -15
+-7 -8 -20 -15 -30 -15 -10 0 -23 -7 -30 -15 -7 -8 -20 -15 -30 -15 -10 0 -23
+-7 -30 -15 -7 -8 -20 -15 -29 -15 -9 0 -43 -27 -76 -60 -76 -77 -99 -78 -103
+-4 -2 36 1 54 13 64 10 9 15 31 15 75 0 43 5 66 15 75 9 8 15 30 15 60 0 30 6
+52 15 60 8 7 15 27 15 45 0 18 7 38 15 45 8 7 15 28 15 47 0 21 6 36 15 39 8
+4 15 17 15 30 0 14 7 27 15 30 10 4 15 20 15 45 0 26 5 42 15 45 8 4 15 17 15
+30 0 14 7 27 15 30 10 4 15 20 15 45 0 26 5 42 15 45 8 4 15 17 15 30 0 14 7
+27 15 30 10 4 15 20 15 45 0 26 5 42 15 45 8 4 15 17 15 30 0 14 7 27 15 30 8
+4 15 17 15 30 0 14 7 27 15 30 10 4 15 20 15 45 0 26 5 42 15 45 9 4 15 19 15
+36 0 26 3 29 28 26 19 -2 28 -9 30 -25z M18892 2767 l-22 -23 0 -1125 0 -1126
+23 -21 23 -22 751 0 c655 0 752 2 763 15 7 8 27 15 45 15 18 0 38 7 45 15 7 8
+20 15 29 15 21 0 181 160 181 181 0 8 14 28 30 44 17 16 30 36 30 46 0 9 7 22
+15 29 9 8 15 30 15 60 0 30 6 52 15 60 12 10 15 37 15 120 0 83 -3 110 -15
+120 -8 7 -15 27 -15 45 0 18 -7 38 -15 45 -8 7 -15 20 -15 30 0 10 -7 23 -15
+30 -8 7 -15 20 -15 29 0 21 -160 181 -181 181 -9 0 -22 7 -29 15 -7 8 -20 15
+-30 15 -10 0 -23 7 -30 15 -7 8 -20 15 -30 15 -10 0 -23 7 -30 15 -7 9 -29 15
+-51 15 -22 0 -39 5 -39 11 0 20 45 48 76 49 17 0 37 7 44 15 7 8 20 15 30 15
+10 0 23 7 30 15 7 8 20 15 29 15 21 0 181 160 181 181 0 9 7 22 15 29 8 7 15
+27 15 45 0 18 7 38 15 45 12 10 15 42 15 165 0 123 -3 155 -15 165 -8 7 -15
+20 -15 30 0 10 -7 23 -15 30 -8 7 -15 20 -15 30 0 10 -7 23 -15 30 -8 7 -15
+20 -15 29 0 21 -100 121 -121 121 -8 0 -28 14 -44 30 -16 17 -36 30 -46 30 -9
+0 -22 7 -29 15 -7 8 -27 15 -45 15 -18 0 -38 7 -45 15 -8 9 -30 15 -60 15 -30
+0 -52 6 -60 15 -11 13 -98 15 -674 15 l-663 0 -21 -23z m1268 -22 c7 -8 20
+-15 30 -15 10 0 23 -7 30 -15 7 -8 20 -15 30 -15 10 0 23 -7 30 -15 7 -8 20
+-15 28 -15 22 0 122 -100 122 -121 0 -9 7 -22 15 -29 8 -7 15 -20 15 -30 0
+-10 7 -23 15 -30 8 -7 15 -20 15 -30 0 -10 7 -23 15 -30 12 -10 15 -42 15
+-165 0 -123 -3 -155 -15 -165 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -8
+-7 -15 -20 -15 -29 0 -21 -160 -181 -181 -181 -9 0 -22 -7 -29 -15 -7 -8 -20
+-15 -30 -15 -10 0 -23 -7 -30 -15 -7 -8 -27 -15 -45 -15 -18 0 -38 -7 -45 -15
+-10 -11 -36 -15 -111 -15 -81 0 -99 -3 -99 -15 0 -12 19 -15 114 -15 89 0 116
+-3 126 -15 7 -8 27 -15 45 -15 18 0 38 -7 45 -15 7 -8 27 -15 44 -15 23 0 41
+-9 61 -30 16 -16 36 -30 44 -30 21 0 151 -130 151 -151 0 -9 7 -22 15 -29 8
+-7 15 -20 15 -30 0 -10 7 -23 15 -30 12 -10 15 -40 15 -150 0 -110 -3 -140
+-15 -150 -8 -7 -15 -27 -15 -45 0 -18 -7 -38 -15 -45 -8 -7 -15 -20 -15 -29 0
+-10 -13 -30 -30 -46 -16 -16 -30 -36 -30 -44 0 -20 -100 -121 -120 -121 -9 0
+-29 -14 -45 -30 -16 -16 -36 -30 -46 -30 -9 0 -22 -7 -29 -15 -7 -8 -20 -15
+-30 -15 -10 0 -23 -7 -30 -15 -7 -8 -27 -15 -45 -15 -18 0 -38 -7 -45 -15 -7
+-8 -27 -15 -45 -15 -18 0 -38 -7 -45 -15 -11 -13 -62 -15 -379 -13 l-366 3 -3
+439 -2 440 37 38 c20 21 44 38 53 38 9 0 29 14 45 30 16 17 39 30 51 30 12 0
+24 7 28 15 3 8 16 15 30 15 13 0 26 7 30 15 3 8 16 15 30 15 13 0 26 7 30 15
+4 11 21 15 60 15 39 0 55 4 60 15 4 11 22 15 76 15 56 0 70 3 70 15 0 12 -15
+15 -74 15 -56 0 -75 -4 -80 -15 -4 -11 -21 -15 -60 -15 -39 0 -55 -4 -60 -15
+-3 -8 -16 -15 -30 -15 -13 0 -26 -7 -30 -15 -3 -8 -16 -15 -30 -15 -13 0 -26
+-7 -30 -15 -3 -8 -16 -15 -30 -15 -13 0 -26 -7 -30 -15 -3 -8 -14 -15 -24 -15
+-10 0 -31 -14 -47 -30 -18 -19 -38 -30 -50 -28 -20 3 -20 9 -23 648 -1 355 0
+651 3 658 3 9 104 12 458 12 392 0 456 -2 467 -15z"/></g></g></g><g fill="currentColor"><path d="M -0.46,-10.89 L -4.12,-4.06 L -11.29,0.11 L -4.62,3.44 L 0.04,10.94 L 4.04,4.11 L 11.38,-0.22 L 5.04,-3.39 Z" transform="translate(306.79,451.4)"/><path d="M -0.46,-10.89 L -4.12,-4.06 L -11.29,0.11 L -4.62,3.44 L 0.04,10.94 L 4.04,4.11 L 11.38,-0.22 L 5.04,-3.39 Z" transform="translate(682.54,451.42)"/></g><g><path d="M 587.07,449.69 A 67.17,67.17 0 1 0 629.26,559.01" fill="none" stroke="url(#plSpriteGrad)" stroke-width="29.7" stroke-linecap="butt"/></g><g fill="#DAD462"><circle cx="617.2" cy="459.1" r="24"/><circle cx="644.4" cy="530.5" r="24"/></g></symbol></svg>
+
+  <!-- ============ LOGIN GATE ============ -->
+  <div id="authGate">
+    <div class="auth-card" id="authCard">
+      <svg class="auth-logo" viewBox="195 430 694 239" role="img" aria-label="Piercing LAB"><use href="#pl-logo" x="195" y="430" width="694" height="239"/></svg>
+      <p class="auth-title">Espace admin</p>
+      <p class="auth-sub">Piercing LAB</p>
+      <p class="auth-checking" id="authChecking">Vérification de la session…</p>
+      <form id="loginForm" style="display:none;">
+        <input type="email" id="loginEmail" placeholder="Adresse email" required autocomplete="username">
+        <input type="password" id="loginPassword" placeholder="Mot de passe" required autocomplete="current-password">
+        <button type="submit" class="auth-btn">Se connecter</button>
+        <p class="auth-error" id="authError"></p>
+      </form>
+      <a href="piercinglab.html" class="back-site" style="margin-top:1.2rem;">← Retour au site</a>
+    </div>
+  </div>
+
+  <!-- ============ DASHBOARD ============ -->
+  <div id="dashboard">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><svg class="side-logo" viewBox="195 430 694 239" role="img" aria-label="Piercing LAB"><use href="#pl-logo" x="195" y="430" width="694" height="239"/></svg><span>Espace admin</span></div>
+      <nav class="nav" aria-label="Sections">
+      <button type="button" class="nav-item active" data-panel="panelDashboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span class="lbl-long">Tableau de bord</span><span class="lbl-short">Accueil</span></button>
+      <button type="button" class="nav-item" data-panel="panelCatalog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4 8 9l4 11 4-11-1-5"/></svg><span class="lbl-long">Catalogue</span><span class="lbl-short">Catalogue</span></button>
+      <button type="button" class="nav-item" data-panel="panelAppointments"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl-long">Rendez-vous</span><span class="lbl-short">RDV</span> <span class="nav-badge" id="apptBadge" style="display:none;">0</span></button>
+      <button type="button" class="nav-item" data-panel="panelValidation"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span class="lbl-long">Validation</span><span class="lbl-short">Validation</span> <span class="nav-badge" id="pendingBadge" style="display:none;">0</span></button>
+      <button type="button" class="nav-item" data-panel="panelSettings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span class="lbl-long">Réglages</span><span class="lbl-short">Réglages</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="logout-btn" id="logoutBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Se déconnecter</button>
+        <a href="piercinglab.html" class="back-site"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Retour au site</a>
+      </div>
+      <div class="side-art" aria-hidden="true"><svg class="waves" viewBox="0 0 240 160" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#B18F26"/><stop offset="1" stop-color="#D5D163"/></linearGradient></defs><path d="M-10 120C50 60 120 150 250 40" /><path class="w2" d="M-10 140C70 80 140 160 250 70"/><path class="w3" d="M-10 100C40 50 150 120 250 15"/></svg><img src="assets/brand/admin-oreille.jpg" alt=""></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-brand"><svg class="top-logo" viewBox="195 430 694 239" role="img" aria-label="Piercing LAB"><use href="#pl-logo" x="195" y="430" width="694" height="239"/></svg></div>
+        <svg class="top-wave" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52C180 60 300 5 600 8"/><path class="w2" d="M0 60C220 55 360 20 600 30"/></svg>
+        <button type="button" class="round-btn" id="themeToggle" aria-pressed="true" aria-label="Thème sombre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></svg></button>
+        <a href="piercinglab.html" class="round-btn top-only" aria-label="Retour au site"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></a>
+        <button type="button" class="round-btn top-only" id="logoutBtnTop" aria-label="Se déconnecter"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button>
+      </header>
+      <div class="config-warning" id="configWarning" role="alert" hidden></div>
+      <!-- CATALOGUE PANEL -->
+      <section class="panel active" id="panelDashboard">
+        <div class="panel-head"><div><h1 class="panel-title">Tableau de bord</h1></div><button type="button" class="btn" id="dashAdd">+ Ajouter un bijou</button></div>
+        <div class="dash-cards">
+          <button type="button" class="dash-card" data-dash="new"><b id="dNew">0</b><span>Nouvelles demandes</span></button>
+          <button type="button" class="dash-card" data-dash="rupture"><b id="dOut">0</b><span>Bijoux en rupture</span></button>
+          <button type="button" class="dash-card" data-dash="nophoto"><b id="dNoPhoto">0</b><span>Sans photo</span></button>
+          <button type="button" class="dash-card" data-dash="featured"><b id="dFeat">0</b><span>Mis en avant</span></button>
+        </div>
+        <button type="button" class="promo-card" data-dash="promo" id="dPromoCard"><span id="dPromo">Aucune promotion active</span><span>Gérer →</span></button>
+        <div class="dash-cols">
+          <div class="dash-box"><h2>Activité récente</h2><ul id="dActivity"></ul></div>
+          <div class="dash-box"><h2>Prochains rendez-vous</h2><ul id="dSoon"></ul></div>
+        </div>
+      </section>
+      <section class="panel" id="panelCatalog">
+        <div class="panel-head">
+          <div>
+            <p class="panel-title">Catalogue de bijoux</p>
+            <p class="panel-sub" id="catalogCount">0 article</p>
+          </div>
+          <button class="btn" id="addItemBtn">+ Ajouter un bijou</button>
+        </div>
+        <div class="catalog-toolbar">
+          <input type="text" id="catalogSearch" placeholder="Rechercher un bijou par nom…">
+          <select id="catalogSort">
+            <option value="date-desc">Plus récents d'abord</option>
+            <option value="date-asc">Plus anciens d'abord</option>
+            <option value="name-asc">Nom (A → Z)</option>
+            <option value="name-desc">Nom (Z → A)</option>
+            <option value="type">Par type</option>
+          </select>
+        </div>
+        <div class="filter-row"><div class="chips" id="catFilters" role="group" aria-label="Filtrer le catalogue"></div><select id="catZone" aria-label="Emplacement"><option value="">Tous les emplacements</option></select></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>Nom</th><th>Prix</th><th>Type / Catégorie</th><th>Statut</th><th></th></tr>
+            </thead>
+            <tbody id="catalogTableBody">
+              <tr class="empty-row"><td colspan="6">Chargement du catalogue…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- APPOINTMENTS PANEL -->
+      <section class="panel" id="panelAppointments">
+        <div class="panel-head">
+          <div>
+            <p class="panel-title">Demandes de rendez-vous</p>
+            <p class="panel-sub" id="apptCount">0 demande</p>
+          </div>
+        </div>
+
+        <div class="purge-box" id="purgeBox" hidden>
+          <p id="purgeText"></p>
+          <button type="button" class="btn btn-outline btn-danger" id="purgeBtn">Examiner et supprimer</button>
+        </div>
+
+        <div class="person-tool">
+          <p class="person-tool-title">Données d'une personne</p>
+          <p class="field-hint">Droit d'accès ou de suppression : saisis le numéro de téléphone utilisé dans la demande.</p>
+          <div class="person-tool-row">
+            <input type="text" id="personPhone" inputmode="tel" autocomplete="off" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone de la personne">
+            <button type="button" class="btn btn-outline" id="personExport">Exporter les données d'une personne</button>
+            <button type="button" class="btn btn-outline btn-danger" id="personDelete">Supprimer ses données</button>
+          </div>
+        </div>
+        <p class="settings-status" id="apptMsg" role="status" aria-live="polite"></p>
+        <div class="chips" id="apptFilters" role="group" aria-label="Filtrer par statut"></div>
+
+        <div class="board" id="apptBoard"><p class="col-empty board-error">Chargement des demandes…</p></div>
+      </section>
+
+      <!-- VALIDATION PANEL -->
+      <section class="panel" id="panelValidation">
+        <div class="panel-head">
+          <div>
+            <p class="panel-title">Valeurs en attente de validation</p>
+            <p class="panel-sub" id="pendingCount">0 valeur en attente</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Nature</th><th>Valeur proposée</th><th></th></tr>
+            </thead>
+            <tbody id="pendingTableBody">
+              <tr class="empty-row"><td colspan="3">Aucune valeur en attente pour le moment.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- RÉGLAGES PANEL -->
+      <section class="panel" id="panelSettings">
+        <div class="panel-head">
+          <div>
+            <p class="panel-title">Réglages du site</p>
+            <p class="panel-sub" id="settingsState">Chargement…</p>
+          </div>
+        </div>
+        <div class="settings-card">
+          <div class="field">
+            <label class="switch-label" for="setStudioOpen">
+              <input type="checkbox" id="setStudioOpen" disabled>
+              <span>Studio ouvert</span>
+            </label>
+            <p class="field-hint">Activé : le site propose la prise de rendez-vous. Désactivé : il affiche « Ouverture prochaine » et invite à écrire sur WhatsApp.</p>
+          </div>
+          <div class="field">
+            <label for="setWhatsapp">Numéro WhatsApp</label>
+            <input type="text" id="setWhatsapp" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="2290153384118">
+            <p class="field-hint">Chiffres seulement, avec l'indicatif du pays, sans « + » ni espaces (par défaut : 2290153384118).</p>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn" id="setSave">Enregistrer le numéro</button>
+          </div>
+          <p class="settings-status" id="settingsStatus" role="status" aria-live="polite"></p>
+        </div>
+        <form class="settings-card" id="promoForm" novalidate>
+          <p class="person-tool-title">Promotion</p>
+          <label class="switch-label"><input type="checkbox" id="promoActive"> Promotion active</label>
+          <div class="field"><label for="promoLabel">Nom (40 caractères)</label><input type="text" id="promoLabel" maxlength="40" placeholder="Ex : Fêtes de fin d'année"></div>
+          <div class="field"><label for="promoPercent">Réduction en %</label><input type="number" id="promoPercent" min="1" max="90" inputmode="numeric"></div>
+          <div class="field"><label for="promoStart">Début (facultatif)</label><input type="date" id="promoStart"></div>
+          <div class="field"><label for="promoEnd">Fin (facultatif)</label><input type="date" id="promoEnd"></div>
+          <div class="field"><label for="promoScope">Bijoux concernés</label><select id="promoScope"><option value="all">Tous les bijoux</option><option value="checked">Bijoux cochés seulement</option></select></div>
+          <label class="switch-label"><input type="checkbox" id="promoStrike" checked> Afficher le prix barré</label>
+          <p class="field-hint">Le prix barré est le prix du catalogue : n'annonce une réduction que sur un prix réellement pratiqué.</p>
+          <p class="field-hint">Aperçu : <strong id="promoPreview">Promotion désactivée</strong></p>
+          <p class="settings-status" id="promoMsg" role="alert"></p>
+          <button type="submit" class="btn" id="promoSave">Enregistrer la promotion</button>
+        </form>
+        <div class="settings-card">
+          <p class="person-tool-title">Apparence</p>
+          <div class="segmented" role="group" aria-label="Thème de l'affichage">
+            <button type="button" data-theme-set="auto">Auto</button>
+            <button type="button" data-theme-set="light">Clair</button>
+            <button type="button" data-theme-set="dark">Sombre</button>
+          </div>
+          <p class="field-hint">Le choix reste sur cet appareil.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ CONFIRMATION (suppression de données) ============ -->
+  <div class="modal-overlay" id="confirmOverlay">
+    <div class="modal" id="confirmDialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" tabindex="-1">
+      <p class="modal-title" id="confirmTitle"></p>
+      <p class="confirm-text" id="confirmText"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="confirmCancel">Annuler</button>
+        <button type="button" class="btn btn-outline btn-danger" id="confirmOk">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ITEM MODAL ============ -->
+  <div class="modal-overlay" id="itemModalOverlay">
+    <div class="modal">
+      <p class="modal-title" id="itemModalTitle">Ajouter un bijou</p>
+      <form id="itemForm">
+        <div class="field">
+          <label for="itemType">Type de bijou</label>
+          <select id="itemType" required>
+            <option value="Piercing">Piercing</option>
+            <option value="Bracelet">Bracelet</option>
+            <option value="Chaîne de cheville">Chaîne de cheville</option>
+            <option value="Bague de pieds">Bague de pieds</option>
+            <option value="Autres">Autres…</option>
+          </select>
+        </div>
+        <div class="field" id="itemTypeOtherField" style="display:none;">
+          <label for="itemTypeOther">Préciser le type</label>
+          <input type="text" id="itemTypeOther" placeholder="Ex : Collier">
+          <p class="field-hint">Cette valeur sera utilisée pour ce bijou, et proposée pour validation dans l'onglet "Validation".</p>
+        </div>
+        <div class="field">
+          <label for="itemName">Nom</label>
+          <input type="text" id="itemName" required placeholder="Ex : Anneau nombril doré">
+        </div>
+        <div class="field">
+          <label for="itemPrice">Prix (FCFA)</label>
+          <input type="number" id="itemPrice" required min="0" placeholder="Ex : 8000">
+        </div>
+        <div class="field" id="itemCategoryField">
+          <label for="itemCategory">Catégorie / Emplacement</label>
+          <select id="itemCategory">
+            <option value="Hélix">Hélix</option>
+            <option value="Tragus">Tragus</option>
+            <option value="Surface Tragus">Surface Tragus</option>
+            <option value="Industriel">Industriel</option>
+            <option value="Lobe">Lobe</option>
+            <option value="Rook">Rook</option>
+            <option value="Conch">Conch</option>
+            <option value="Daith">Daith</option>
+            <option value="Flat">Flat</option>
+            <option value="Septum">Septum</option>
+            <option value="Narine">Narine</option>
+            <option value="Langue">Langue</option>
+            <option value="Smiley">Smiley</option>
+            <option value="Nombril">Nombril</option>
+            <option value="Téton">Téton</option>
+            <option value="Micro Dermal">Micro Dermal</option>
+            <option value="Autres">Autres…</option>
+          </select>
+        </div>
+        <div class="field" id="itemCategoryOtherField" style="display:none;">
+          <label for="itemCategoryOther">Préciser la catégorie</label>
+          <input type="text" id="itemCategoryOther" placeholder="Ex : Bridge">
+          <p class="field-hint">Cette valeur sera utilisée pour ce bijou, et proposée pour validation dans l'onglet "Validation".</p>
+        </div>
+        <div class="field">
+          <label for="itemMaterial">Matériau</label>
+          <select id="itemMaterial" required>
+            <option value="Acier inoxydable">Acier inoxydable</option>
+            <option value="Titane">Titane</option>
+            <option value="Or">Or</option>
+            <option value="Argent">Argent</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="itemDescription">Description</label>
+          <textarea id="itemDescription" placeholder="Détails, taille, entretien…"></textarea>
+        </div>
+        <div class="field-row">
+          <label class="switch-label">
+            <input type="checkbox" id="itemAvailable" checked>
+            <span>Disponible</span>
+          </label>
+          <label class="switch-label">
+            <input type="checkbox" id="itemFeatured">
+            <span>Mettre en avant (coup de cœur)</span>
+          </label>
+          <label class="switch-label"><input type="checkbox" id="itemPromo"> En promotion</label>
+        </div>
+        <div class="field">
+          <label for="itemPhotosInput">Photos</label>
+          <input type="file" id="itemPhotosInput" accept="image/*" multiple>
+          <p class="field-hint">Ajoutez une ou plusieurs photos. La première de la liste sert de photo de couverture sur le catalogue. Compression automatique à l'ajout.</p>
+          <div class="photo-list" id="photoList"></div>
+        </div>
+        <details class="preview" id="preview"><summary>Aperçu sur le site</summary><div class="pv-card" id="pvCard"></div></details>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="itemCancelBtn">Annuler</button>
+          <button type="submit" class="btn" id="itemSaveBtn">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, doc, onSnapshot, setDoc, deleteDoc, getDoc, collection, query, orderBy, updateDoc, serverTimestamp, addDoc, arrayUnion, writeBatch
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+
+  // TODO: remplacer par la config réelle du projet Firebase du studio (même projet que index.html)
+  const firebaseConfig = {
+    apiKey: "AIzaSyDXiqSkn6-3JZb71Qr-j97idNvGbd3lGLM",
+    authDomain: "klinic-studio.firebaseapp.com",
+    projectId: "klinic-studio",
+    storageBucket: "klinic-studio.firebasestorage.app",
+    messagingSenderId: "234909068692",
+    appId: "1:234909068692:web:fb4a50d6eed566c970f381"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Hébergement des photos : Cloudinary (plan gratuit, upload non signé) — remplace Firebase
+  // Storage qui nécessite le forfait payant Blaze.
+  const CLOUDINARY_CLOUD_NAME = "kqoowhlt";
+  const CLOUDINARY_UPLOAD_PRESET = "klinicstudio";
+
+  const authGate = document.getElementById('authGate');
+  const authChecking = document.getElementById('authChecking');
+  const loginForm = document.getElementById('loginForm');
+  const authError = document.getElementById('authError');
+  const dashboard = document.getElementById('dashboard');
+
+  onAuthStateChanged(auth, (user) => {
+    if (user){
+      authGate.style.display = 'none';
+      dashboard.classList.add('show');
+      startListeners();
+    } else {
+      dashboard.classList.remove('show');
+      authGate.style.display = 'flex';
+      authChecking.style.display = 'none';
+      loginForm.style.display = 'block';
+    }
+  });
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    authError.textContent = '';
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch(err){
+      authError.textContent = "Identifiants incorrects. Vérifiez l'email et le mot de passe.";
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+  // ---- nav switching ----
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.panel).classList.add('active');
+    });
+  });
+
+  // ---- catalog state ----
+  let catalogItems = [];       // liste légère : {id, name, price, type, category, material, description, coverThumb, photoCount, available, featured}
+  let editingId = null;
+  let listenersStarted = false;
+  let pendingPhotos = [];      // pendant l'édition : [{thumb, fullSmall, fullLarge}, ...] — index 0 = couverture
+  let customValues = { types: [], categories: [] }; // valeurs "Autres" déjà validées
+  let pendingValues = [];      // valeurs "Autres" en attente de validation
+
+  const BASE_TYPES = ['Piercing', 'Bracelet', 'Chaîne de cheville', 'Bague de pieds'];
+  const BASE_CATEGORIES = ['Hélix','Tragus','Surface Tragus','Industriel','Lobe','Rook','Conch','Daith','Flat','Septum','Narine','Langue','Smiley','Nombril','Téton','Micro Dermal'];
+
+  function populateDynamicOptions(){
+    const typeSelect = document.getElementById('itemType');
+    const catSelect = document.getElementById('itemCategory');
+    const currentType = typeSelect.value;
+    const currentCat = catSelect.value;
+
+    typeSelect.innerHTML = BASE_TYPES.concat(customValues.types)
+      .map(v => `<option value="${v}">${v}</option>`).join('') + '<option value="Autres">Autres…</option>';
+    catSelect.innerHTML = BASE_CATEGORIES.concat(customValues.categories)
+      .map(v => `<option value="${v}">${v}</option>`).join('') + '<option value="Autres">Autres…</option>';
+
+    if ([...typeSelect.options].some(o => o.value === currentType)) typeSelect.value = currentType;
+    if ([...catSelect.options].some(o => o.value === currentCat)) catSelect.value = currentCat;
+  }
+
+  async function queuePendingValue(kind, value){
+    const list = kind === 'type' ? customValues.types : customValues.categories;
+    if (list.includes(value)) return; // déjà validée
+    const alreadyPending = pendingValues.some(p => p.kind === kind && p.value === value);
+    if (alreadyPending) return;
+    try {
+      await addDoc(collection(db, "ks_pending_values"), { kind, value, createdAt: serverTimestamp() });
+    } catch(err){
+      console.warn("Impossible de mettre en attente cette valeur :", err.message);
+    }
+  }
+
+  function renderPendingTable(){
+    const tbody = document.getElementById('pendingTableBody');
+    document.getElementById('pendingCount').textContent = pendingValues.length + (pendingValues.length > 1 ? " valeurs en attente" : " valeur en attente");
+    const badge = document.getElementById('pendingBadge');
+    badge.textContent = pendingValues.length;
+    badge.style.display = pendingValues.length ? 'inline-block' : 'none';
+
+    if (!pendingValues.length){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="3">Aucune valeur en attente pour le moment.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = pendingValues.map(p => `
+      <tr>
+        <td><span class="pending-kind">${p.kind === 'type' ? 'Type de bijou' : 'Catégorie'}</span></td>
+        <td class="p-value">${escHtml(p.value)}</td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn" data-validate="${p.id}">Valider</button>
+            <button class="icon-btn danger" data-reject="${p.id}">Rejeter</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('[data-validate]').forEach(b => b.addEventListener('click', async () => {
+      const p = pendingValues.find(x => x.id === b.dataset.validate);
+      if (!p) return;
+      try {
+        await setDoc(doc(db, "ks_custom_values", "lists"),
+          { [p.kind === 'type' ? 'types' : 'categories']: arrayUnion(p.value) },
+          { merge: true });
+        await deleteDoc(doc(db, "ks_pending_values", p.id));
+        toast('Valeur validée : ' + p.value);
+        setDoc(doc(db, "ks_custom_values", "lists"), { lastValidated: { value: p.value, at: new Date().toISOString() } }, { merge: true }).catch(() => {});
+      } catch(err){
+        toast("Erreur lors de la validation : " + err.message);
+      }
+    }));
+    tbody.querySelectorAll('[data-reject]').forEach(b => b.addEventListener('click', async () => {
+      if (!await confirmDialog({ title: "Rejeter cette valeur ?", text: "Elle ne sera pas ajoutée aux choix proposés.", okLabel: "Rejeter" })) return;
+      try {
+        await deleteDoc(doc(db, "ks_pending_values", b.dataset.reject));
+      } catch(err){
+        toast("Erreur lors du rejet : " + err.message);
+      }
+    }));
+  }
+
+  function formatPrice(n){ return Number(n).toLocaleString('fr-FR') + " FCFA"; }
+
+  // ---- compression image (3 tailles : miniature catalogue, galerie mobile, galerie desktop) ----
+  function loadImage(file){
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = () => { img.onload = () => resolve(img); img.onerror = reject; img.src = reader.result; };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function resizeToDataUrl(img, maxDim, quality){
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const w = Math.round(img.width * scale);
+    const h = Math.round(img.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    return canvas.toDataURL('image/jpeg', quality);
+  }
+
+  function makePhotoId(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  async function compressPhoto(file){
+    const img = await loadImage(file);
+    return {
+      photoId: makePhotoId(),
+      existing: false, // pas encore envoyée sur Firebase Storage — le sera à l'enregistrement
+      thumb: resizeToDataUrl(img, 480, 0.72),
+      fullSmall: resizeToDataUrl(img, 900, 0.78),
+      fullLarge: resizeToDataUrl(img, 1600, 0.82)
+    };
+  }
+
+  // ---- Firebase Storage : upload / suppression des déclinaisons d'une photo ----
+  // ---- Cloudinary : upload non signé d'une image (data URL) ----
+  async function uploadToCloudinary(dataUrl){
+    const formData = new FormData();
+    formData.append('file', dataUrl);
+    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+      method: 'POST',
+      body: formData
+    });
+    if (!res.ok){
+      const errText = await res.text().catch(() => res.statusText);
+      throw new Error(`Échec de l'envoi vers Cloudinary (${res.status}) : ${errText}`);
+    }
+    const json = await res.json();
+    return { url: json.secure_url, publicId: json.public_id };
+  }
+
+  async function uploadPhotoVariants(photo){
+    const thumb = await uploadToCloudinary(photo.thumb);
+    const fullSmall = await uploadToCloudinary(photo.fullSmall);
+    const fullLarge = await uploadToCloudinary(photo.fullLarge);
+    return {
+      photoId: photo.photoId,
+      existing: true,
+      thumb: thumb.url, thumbPublicId: thumb.publicId,
+      fullSmall: fullSmall.url, fullSmallPublicId: fullSmall.publicId,
+      fullLarge: fullLarge.url, fullLargePublicId: fullLarge.publicId
+    };
+  }
+
+  // Ne conserve que les champs définis (Firestore refuse les valeurs "undefined") —
+  // les anciennes photos migrées depuis l'ancien format n'ont pas de public_id Cloudinary.
+  function serializePhoto(p){
+    const out = { photoId: p.photoId, thumb: p.thumb, fullSmall: p.fullSmall, fullLarge: p.fullLarge };
+    if (p.thumbPublicId) out.thumbPublicId = p.thumbPublicId;
+    if (p.fullSmallPublicId) out.fullSmallPublicId = p.fullSmallPublicId;
+    if (p.fullLargePublicId) out.fullLargePublicId = p.fullLargePublicId;
+    return out;
+  }
+
+  // Suppression d'un fichier Cloudinary : nécessite normalement une requête signée (donc un
+  // serveur), pas possible en toute sécurité depuis le navigateur avec un simple upload preset
+  // non signé. Solution retenue pour l'instant : la photo est retirée de Firestore (et disparaît
+  // donc immédiatement du site), sans supprimer le fichier physique sur Cloudinary — sans
+  // incidence vu le quota gratuit généreux. Un nettoyage différé pourra être ajouté plus tard.
+
+  function getFilteredSortedItems(){
+    const q = (document.getElementById('catalogSearch').value || '').trim().toLowerCase();
+    const sortMode = document.getElementById('catalogSort').value;
+    let items = catalogItems.slice();
+    if (q) items = items.filter(i => (i.name || '').toLowerCase().includes(q));
+    const zone = document.getElementById('catZone').value;
+    items = items.filter(i => matchCat(i, catFilter) && (!zone || i.category === zone));
+    const typeOf = i => i.type || 'Piercing';
+    if (sortMode === 'name-asc') items.sort((a,b) => (a.name||'').localeCompare(b.name||''));
+    else if (sortMode === 'name-desc') items.sort((a,b) => (b.name||'').localeCompare(a.name||''));
+    else if (sortMode === 'type') items.sort((a,b) => typeOf(a).localeCompare(typeOf(b)));
+    else if (sortMode === 'date-asc') items.sort((a,b) => (a.createdAtMs||0) - (b.createdAtMs||0));
+    else items.sort((a,b) => (b.createdAtMs||0) - (a.createdAtMs||0));
+    return items;
+  }
+
+  async function toggleAvailability(id, makeAvailable){
+    try {
+      await updateDoc(doc(db, "ks_catalog_items", id), { available: makeAvailable });
+    } catch(err){
+      toast("Erreur lors de la mise à jour de la disponibilité : " + err.message);
+    }
+  }
+
+  function renderCatalogTable(){
+    const tbody = document.getElementById('catalogTableBody');
+    document.getElementById('catalogCount').textContent = catalogItems.length + (catalogItems.length > 1 ? " articles" : " article");
+    renderCatFilters();
+    renderDashboard();
+    const items = getFilteredSortedItems();
+    if (!items.length){
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="6">${catalogItems.length ? "Aucun bijou ne correspond à ces filtres." : "Aucun bijou pour le moment — ajoutez le premier."}</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = items.map(item => {
+      const type = item.type || 'Piercing';
+      const typeLine = (type === 'Piercing' && item.category) ? `${type} · ${item.category}` : type;
+      const available = item.available !== false;
+      return `
+      <tr>
+        <td class="c-img">${item.coverThumb ? `<img class="thumb" src="${escHtml(item.coverThumb)}" alt="">` : '<div class="thumb"></div>'}</td>
+        <td class="c-name">${escHtml(item.name)}${item.photoCount > 1 ? `<span class="status-pill">${Number(item.photoCount)} photos</span>` : ''}${item.photoCount > 1 ? ` <span class="status-pill">${item.photoCount} photos</span>` : ''}</td>
+        <td class="c-price">${formatPrice(item.price)}</td>
+        <td class="c-type">${escHtml(typeLine)}</td>
+        <td class="c-state">
+          <label class="avail-toggle ${available ? '' : 'is-unavailable'}">
+            <input type="checkbox" data-avail="${item.id}" ${available ? 'checked' : ''}>
+            ${available ? 'Disponible' : 'Rupture'}
+          </label>
+          ${item.featured ? '<span class="featured-tag">★ Coup de cœur</span>' : ''}
+          ${item.promo ? '<span class="featured-tag">Promo</span>' : ''}
+        </td>
+        <td class="c-act">
+          <div class="row-actions">
+            <button class="icon-btn" data-edit="${item.id}">Modifier</button>
+            <button class="icon-btn danger" data-remove="${item.id}">Supprimer</button>
+          </div>
+        </td>
+      </tr>
+    `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-avail]').forEach(cb => cb.addEventListener('change', () => toggleAvailability(cb.dataset.avail, cb.checked)));
+    tbody.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openItemModal(b.dataset.edit)));
+    tbody.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => removeItem(b.dataset.remove)));
+  }
+
+  async function removeItem(id){
+    const item = catalogItems.find(i => i.id === id);
+    if (!item) return;
+    const ok = await confirmDialog({ title: "Supprimer ce bijou ?", text: "« " + item.name + " » sera retiré du catalogue. Tu pourras annuler pendant 8 secondes.", okLabel: "Supprimer" });
+    if (!ok) return;
+    try {
+      const gallery = await getDoc(doc(db, "ks_catalog_items", id, "meta", "gallery"));
+      const photos = (gallery.exists() && gallery.data().photos) || [];
+      const batch = writeBatch(db);
+      batch.delete(doc(db, "ks_catalog_items", id));
+      batch.delete(doc(db, "ks_catalog_items", id, "meta", "gallery"));
+      await batch.commit();
+      toast('Bijou supprimé.', { action: 'Annuler', run: () => restoreItem(item, photos) });
+    } catch(err){
+      toast("Erreur lors de la suppression : " + err.message, { error: true, action: 'Réessayer', run: () => removeItem(id) });
+    }
+  }
+
+  // ---- item modal ----
+  const itemModalOverlay = document.getElementById('itemModalOverlay');
+  const itemForm = document.getElementById('itemForm');
+  const itemPhotosInput = document.getElementById('itemPhotosInput');
+  const photoList = document.getElementById('photoList');
+
+  function renderPhotoList(){
+    if (!pendingPhotos.length){
+      photoList.innerHTML = '<p class="photo-empty-hint">Aucune photo ajoutée pour le moment.</p>';
+      return;
+    }
+    photoList.innerHTML = pendingPhotos.map((p, i) => `
+      <div class="photo-row" data-index="${i}">
+        <img src="${p.thumb}" alt="">
+        ${i === 0 ? '<span class="cover-tag">Couverture</span>' : ''}
+        ${p.existing ? '' : '<span class="pending-kind">Nouvelle — envoyée à l\'enregistrement</span>'}
+        <div class="photo-row-actions">
+          <button type="button" class="icon-btn" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="icon-btn" data-down="${i}" ${i === pendingPhotos.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="icon-btn" data-replace-btn="${i}">Remplacer</button>
+          <button type="button" class="icon-btn danger" data-del="${i}">✕ Retirer</button>
+          <input type="file" accept="image/*" data-replace-input="${i}" style="display:none;">
+        </div>
+      </div>
+    `).join('');
+
+    photoList.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.up);
+      [pendingPhotos[i-1], pendingPhotos[i]] = [pendingPhotos[i], pendingPhotos[i-1]];
+      renderPhotoList();
+    }));
+    photoList.querySelectorAll('[data-down]').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.down);
+      [pendingPhotos[i+1], pendingPhotos[i]] = [pendingPhotos[i], pendingPhotos[i+1]];
+      renderPhotoList();
+    }));
+    photoList.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', (e) => removePhotoAt(Number(e.currentTarget.dataset.del))));
+    photoList.querySelectorAll('[data-replace-btn]').forEach(b => b.addEventListener('click', (e) => {
+      const i = e.currentTarget.dataset.replaceBtn;
+      photoList.querySelector(`[data-replace-input="${i}"]`).click();
+    }));
+    photoList.querySelectorAll('[data-replace-input]').forEach(input => input.addEventListener('change', (e) => {
+      const i = Number(e.currentTarget.dataset.replaceInput);
+      const file = e.currentTarget.files[0];
+      if (file) replacePhotoAt(i, file);
+    }));
+  }
+
+  async function replacePhotoAt(index, file){
+    const old = pendingPhotos[index];
+    const row = photoList.querySelector(`[data-index="${index}"]`);
+    if (row) row.style.opacity = '0.4';
+
+    let compressed;
+    try {
+      compressed = await compressPhoto(file);
+    } catch(err){
+      if (row) row.style.opacity = '1';
+      toast("Erreur lors du traitement de la nouvelle photo : " + err.message);
+      return;
+    }
+
+    if (!old.existing){
+      // Rien n'est encore enregistré pour cette photo : remplacement purement local.
+      pendingPhotos[index] = compressed;
+      renderPhotoList();
+      return;
+    }
+
+    // Photo déjà enregistrée : la nouvelle image est envoyée à Cloudinary (nouveau fichier,
+    // nouveau public_id — l'ancien fichier Cloudinary reste orphelin, sans incidence vu le
+    // quota gratuit), puis la fiche et la galerie sont mises à jour tout de suite.
+    try {
+      const updatedPhoto = await uploadPhotoVariants({ ...compressed, photoId: old.photoId });
+      const updatedPhotos = pendingPhotos.map((p, i) => i === index ? updatedPhoto : p);
+
+      const batch = writeBatch(db);
+      batch.set(doc(db, "ks_catalog_items", editingId, "meta", "gallery"), { photos: updatedPhotos.map(serializePhoto) });
+      batch.update(doc(db, "ks_catalog_items", editingId), { coverThumb: updatedPhotos[0].thumb });
+      await batch.commit();
+
+      pendingPhotos = updatedPhotos;
+      renderPhotoList();
+    } catch(err){
+      if (row) row.style.opacity = '1';
+      toast("Erreur lors du remplacement de la photo : " + err.message);
+    }
+  }
+
+  async function removePhotoAt(index){
+    if (pendingPhotos.length <= 1){
+      toast("Un bijou doit avoir au moins une photo — ajoutez-en une nouvelle avant de retirer la dernière.");
+      return;
+    }
+    const photo = pendingPhotos[index];
+
+    // Photo pas encore envoyée (bijou en cours de création, ou ajoutée dans cette même
+    // session d'édition) : rien n'existe encore côté serveur, simple retrait local.
+    if (!photo.existing){
+      pendingPhotos.splice(index, 1);
+      renderPhotoList();
+      return;
+    }
+
+    // Photo déjà enregistrée : suppression immédiate côté Firestore (donc du site), sans
+    // attendre le clic sur "Enregistrer" — le badge/compteur public se mettent à jour tout de
+    // suite. Le fichier reste sur Cloudinary (suppression physique non faisable en toute
+    // sécurité depuis le navigateur avec un upload preset non signé — voir plus haut).
+    const row = photoList.querySelector(`[data-index="${index}"]`);
+    if (row) row.style.opacity = '0.4';
+    try {
+      const updatedPhotos = pendingPhotos.filter((_, i) => i !== index);
+      const batch = writeBatch(db);
+      batch.set(doc(db, "ks_catalog_items", editingId, "meta", "gallery"), { photos: updatedPhotos.map(serializePhoto) });
+      batch.update(doc(db, "ks_catalog_items", editingId), {
+        photoCount: updatedPhotos.length,
+        coverThumb: updatedPhotos[0] ? updatedPhotos[0].thumb : ''
+      });
+      await batch.commit();
+      const itemId = editingId;
+      pendingPhotos = updatedPhotos;
+      renderPhotoList();
+      updatePreview();
+      toast('Photo supprimée.', { action: 'Annuler', run: () => restorePhoto(itemId, serializePhoto(photo), index) });
+    } catch(err){
+      if (row) row.style.opacity = '1';
+      toast("Erreur lors de la suppression de la photo : " + err.message);
+    }
+  }
+
+  // Verrou de scroll explicite, toujours synchronisé avec la visibilité réelle de la modale —
+  // ouvrir/fermer passe uniquement par ces deux fonctions, jamais par classList directement,
+  // pour garantir qu'un défilement bloqué ne puisse jamais survivre à la fermeture de la modale.
+  function showItemModal(){
+    itemModalOverlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeItemModal(){
+    itemModalOverlay.classList.remove('show');
+    document.body.style.overflow = '';
+    editingId = null;
+    pendingPhotos = [];
+  }
+
+  async function openItemModal(id){
+    editingId = id || null;
+    itemForm.reset();
+    pendingPhotos = [];
+    renderPhotoList();
+    populateDynamicOptions();
+    document.getElementById('itemModalTitle').textContent = id ? "Modifier le bijou" : "Ajouter un bijou";
+
+    if (id){
+      const item = catalogItems.find(i => i.id === id);
+      if (item){
+        document.getElementById('itemName').value = item.name || '';
+        document.getElementById('itemPrice').value = item.price || '';
+        document.getElementById('itemMaterial').value = item.material || 'Acier inoxydable';
+        document.getElementById('itemDescription').value = item.description || '';
+        document.getElementById('itemAvailable').checked = item.available !== false;
+        document.getElementById('itemFeatured').checked = !!item.featured;
+        document.getElementById('itemPromo').checked = !!item.promo;
+
+        const type = item.type || 'Piercing';
+        const typeIsKnown = [...itemTypeSelect.options].some(o => o.value === type);
+        itemTypeSelect.value = typeIsKnown ? type : 'Autres';
+        if (!typeIsKnown) itemTypeOtherInput.value = type;
+
+        const category = item.category || '';
+        const catIsKnown = category && [...itemCategorySelect.options].some(o => o.value === category);
+        if (category){
+          itemCategorySelect.value = catIsKnown ? category : 'Autres';
+          if (!catIsKnown) itemCategoryOtherInput.value = category;
+        }
+      }
+      updateTypeCategoryVisibility();
+      updateCategoryOtherVisibility();
+      showItemModal();
+      // La galerie complète (toutes les photos) n'est chargée qu'à l'ouverture de la fiche,
+      // pas dans le listing principal — évite d'alourdir le tableau de bord.
+      try {
+        const gallerySnap = await getDoc(doc(db, "ks_catalog_items", id, "meta", "gallery"));
+        const rawPhotos = (gallerySnap.exists() && Array.isArray(gallerySnap.data().photos)) ? gallerySnap.data().photos : [];
+        // Les photos déjà enregistrées (y compris celles d'avant cette mise à jour, encore en
+        // base64) sont marquées "existing" : un identifiant leur est assigné si elles n'en ont
+        // pas déjà, pour permettre leur suppression immédiate ciblée.
+        pendingPhotos = rawPhotos.map(p => ({ ...p, existing: true, photoId: p.photoId || makePhotoId() }));
+        renderPhotoList();
+        updatePreview();
+      } catch(err){
+        console.warn("Galerie indisponible :", err.message);
+        photoList.innerHTML = '<p class="photo-empty-hint">Impossible de charger les photos existantes pour le moment. Réessayez.</p>';
+      }
+    } else {
+      updateTypeCategoryVisibility();
+      updateCategoryOtherVisibility();
+      showItemModal();
+    }
+    document.getElementById('preview').open = matchMedia('(min-width:821px)').matches;
+    updatePreview();
+  }
+
+  // ---- Type / Catégorie : champs conditionnels + gestion "Autres" ----
+  const itemTypeSelect = document.getElementById('itemType');
+  const itemTypeOtherField = document.getElementById('itemTypeOtherField');
+  const itemTypeOtherInput = document.getElementById('itemTypeOther');
+  const itemCategoryField = document.getElementById('itemCategoryField');
+  const itemCategorySelect = document.getElementById('itemCategory');
+  const itemCategoryOtherField = document.getElementById('itemCategoryOtherField');
+  const itemCategoryOtherInput = document.getElementById('itemCategoryOther');
+
+  function updateTypeCategoryVisibility(){
+    const isOtherType = itemTypeSelect.value === 'Autres';
+    itemTypeOtherField.style.display = isOtherType ? 'block' : 'none';
+    itemTypeOtherInput.required = isOtherType;
+
+    const isPiercing = itemTypeSelect.value === 'Piercing';
+    itemCategoryField.style.display = isPiercing ? 'block' : 'none';
+    if (!isPiercing) itemCategoryOtherField.style.display = 'none';
+  }
+  function updateCategoryOtherVisibility(){
+    const isOtherCat = itemCategorySelect.value === 'Autres';
+    itemCategoryOtherField.style.display = isOtherCat ? 'block' : 'none';
+    itemCategoryOtherInput.required = isOtherCat;
+  }
+  itemTypeSelect.addEventListener('change', updateTypeCategoryVisibility);
+  itemCategorySelect.addEventListener('change', updateCategoryOtherVisibility);
+
+  document.getElementById('addItemBtn').addEventListener('click', () => openItemModal(null));
+  document.getElementById('catalogSearch').addEventListener('input', renderCatalogTable);
+  document.getElementById('catalogSort').addEventListener('change', renderCatalogTable);
+  document.getElementById('itemCancelBtn').addEventListener('click', closeItemModal);
+  itemModalOverlay.addEventListener('click', (e) => { if (e.target === itemModalOverlay) closeItemModal(); });
+
+  itemPhotosInput.addEventListener('change', async () => {
+    const files = Array.from(itemPhotosInput.files || []);
+    if (!files.length) return;
+    const saveBtn = document.getElementById('itemSaveBtn');
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Compression des photos…";
+    try {
+      for (const file of files){
+        const compressed = await compressPhoto(file);
+        pendingPhotos.push(compressed);
+      }
+      renderPhotoList();
+    } catch(err){
+      toast("Erreur lors du traitement d'une photo : " + err.message);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Enregistrer";
+      itemPhotosInput.value = '';
+    }
+  });
+
+  itemForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!pendingPhotos.length){
+      toast("Ajoutez au moins une photo avant d'enregistrer.");
+      return;
+    }
+
+    const id = editingId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
+
+    let finalType = itemTypeSelect.value;
+    if (finalType === 'Autres'){
+      finalType = itemTypeOtherInput.value.trim();
+      if (!finalType){ toast("Précisez le type de bijou."); return; }
+    }
+
+    let finalCategory = '';
+    if (finalType === 'Piercing'){
+      finalCategory = itemCategorySelect.value;
+      if (finalCategory === 'Autres'){
+        finalCategory = itemCategoryOtherInput.value.trim();
+        if (!finalCategory){ toast("Précisez la catégorie / l'emplacement."); return; }
+      }
+    }
+
+    const existing = editingId ? catalogItems.find(i => i.id === editingId) : null;
+
+    const saveBtn = document.getElementById('itemSaveBtn');
+    saveBtn.disabled = true;
+
+    let saveSucceeded = false;
+    try {
+      // 1) Envoyer sur Firebase Storage chaque photo pas encore envoyée (nouvelles photos
+      //    de ce passage). Si un envoi échoue, on s'arrête ici — rien n'est écrit dans
+      //    Firestore et la fiche n'est donc jamais mise à jour avec des informations fausses.
+      const newCount = pendingPhotos.filter(p => !p.existing).length;
+      let uploaded = 0;
+      const finalPhotos = [];
+      for (const photo of pendingPhotos){
+        if (photo.existing){
+          finalPhotos.push(serializePhoto(photo));
+        } else {
+          uploaded++;
+          saveBtn.textContent = `Envoi des photos vers Cloudinary… (${uploaded}/${newCount})`;
+          const uploadedPhoto = await uploadPhotoVariants(photo);
+          finalPhotos.push(serializePhoto(uploadedPhoto));
+        }
+      }
+
+      saveBtn.textContent = "Enregistrement…";
+
+      const data = {
+        id,
+        name: document.getElementById('itemName').value.trim(),
+        price: Number(document.getElementById('itemPrice').value),
+        type: finalType,
+        category: finalCategory,
+        material: document.getElementById('itemMaterial').value,
+        description: document.getElementById('itemDescription').value.trim(),
+        available: document.getElementById('itemAvailable').checked,
+        featured: document.getElementById('itemFeatured').checked,
+        promo: document.getElementById('itemPromo').checked,
+        updatedAt: existing ? serverTimestamp() : null,
+        coverThumb: finalPhotos[0].thumb,
+        photoCount: finalPhotos.length,
+        createdAt: existing && existing.createdAt ? existing.createdAt : serverTimestamp()
+      };
+
+      // 2) Les deux documents (fiche principale + galerie) sont écrits ensemble, de façon
+      //    atomique : soit les deux réussissent, soit aucun n'est modifié — plus jamais de
+      //    badge "1/n" qui ne correspond pas à la réalité de la galerie.
+      const batch = writeBatch(db);
+      batch.set(doc(db, "ks_catalog_items", id), data);
+      batch.set(doc(db, "ks_catalog_items", id, "meta", "gallery"), { photos: finalPhotos });
+      await batch.commit();
+
+      if (!BASE_TYPES.includes(finalType)) await queuePendingValue('type', finalType);
+      if (finalType === 'Piercing' && finalCategory && !BASE_CATEGORIES.includes(finalCategory)) await queuePendingValue('category', finalCategory);
+      saveSucceeded = true;
+      toast('Bijou enregistré.');
+    } catch(err){
+      toast("Erreur lors de l'enregistrement : " + err.message + " — rien n'a été modifié.", { error: true, action: "Réessayer", run: () => itemForm.requestSubmit() });
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Enregistrer";
+      // La modale ne se ferme (et le défilement ne se débloque) que si l'enregistrement a
+      // réellement réussi — en cas d'erreur, elle reste ouverte pour permettre de corriger,
+      // et le verrou de scroll reste donc cohérent avec ce qui est affiché à l'écran.
+      if (saveSucceeded) closeItemModal();
+    }
+  });
+
+  // ---- appointments ----
+  const APPT_STATUSES = ['Nouveau', 'Contacté', 'Confirmé', 'Terminé'];
+  let apptItems = [];
+
+  const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tsToDate = v => (v && typeof v.toDate === 'function') ? v.toDate() : (v ? new Date(v) : null);
+  const fmtDate = d => (d && !isNaN(d)) ? d.toLocaleString('fr-FR') : '—';
+
+  function setApptMsg(message, isError){
+    const el = document.getElementById('apptMsg');
+    el.textContent = message;
+    el.classList.toggle('is-error', !!isError);
+  }
+
+  async function updateApptStatus(apptId, status){
+    try {
+      // statusUpdatedAt garde la date du changement : elle sert à repérer les rendez-vous « Terminé » anciens
+      await updateDoc(doc(db, "ks_appointments", apptId), { status, statusUpdatedAt: serverTimestamp() });
+    } catch(err){
+      toast("Erreur lors de la mise à jour du statut : " + err.message);
+    }
+  }
+
+  // ---- Fenêtre de confirmation (accessible : Échap annule, Tab reste dans la fenêtre, le défilement est toujours rendu) ----
+  function confirmDialog({ title, text, okLabel }){
+    return new Promise(resolve => {
+      const overlay = document.getElementById('confirmOverlay');
+      const cancel = document.getElementById('confirmCancel');
+      const okBtn = document.getElementById('confirmOk');
+      const opener = document.activeElement;
+      let done = false;
+
+      function finish(result){
+        if (done) return;
+        done = true;
+        overlay.classList.remove('show');
+        document.body.style.overflow = '';
+        document.removeEventListener('keydown', onKey, true);
+        overlay.removeEventListener('click', onOverlay);
+        cancel.removeEventListener('click', onCancel);
+        okBtn.removeEventListener('click', onOk);
+        if (opener && opener.isConnected && opener.focus) opener.focus();
+        resolve(result);
+      }
+      function onCancel(){ finish(false); }
+      function onOk(){ finish(true); }
+      function onOverlay(e){ if (e.target === overlay) finish(false); }
+      function onKey(e){
+        if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); finish(false); return; }
+        if (e.key === 'Tab'){
+          e.preventDefault();
+          (document.activeElement === cancel ? okBtn : cancel).focus();
+        }
+      }
+
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmText').textContent = text;
+      okBtn.textContent = okLabel || 'Confirmer';
+      overlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
+      cancel.addEventListener('click', onCancel);
+      okBtn.addEventListener('click', onOk);
+      overlay.addEventListener('click', onOverlay);
+      document.addEventListener('keydown', onKey, true);
+      cancel.focus();
+    });
+  }
+
+  // ---- Suppression et export de données personnelles ----
+  // Une personne est reconnue par son numéro de téléphone (8 derniers chiffres : « +229 01 53… », « 0153… » et « 53… » sont la même personne)
+  function phoneKey(v){
+    const d = String(v || '').replace(/\D/g, '');
+    return d.length >= 8 ? d.slice(-8) : d;
+  }
+  function personRequests(phone){
+    const k = phoneKey(phone);
+    return k ? apptItems.filter(a => phoneKey(a.phone) === k) : [];
+  }
+
+  async function deleteMany(ids){
+    for (let i = 0; i < ids.length; i += 400){
+      const batch = writeBatch(db);
+      ids.slice(i, i + 400).forEach(id => batch.delete(doc(db, "ks_appointments", id)));
+      await batch.commit();
+    }
+  }
+
+  async function deleteAppointment(id){
+    const a = apptItems.find(x => x.id === id);
+    if (!a) return;
+    const ok = await confirmDialog({
+      title: "Supprimer définitivement ?",
+      text: "La demande de " + (a.name || "cette personne") + " (" + (a.phone || "sans numéro") + ") sera supprimée définitivement. Cette action est irréversible.",
+      okLabel: "Supprimer définitivement"
+    });
+    if (!ok) return;
+    try {
+      await deleteMany([id]);
+      setApptMsg("Demande supprimée.");
+    } catch(err){
+      setApptMsg("Suppression impossible : " + err.message, true);
+    }
+  }
+
+  function buildExport(list){
+    const names = [...new Set(list.map(a => a.name).filter(Boolean))];
+    const phones = [...new Set(list.map(a => a.phone).filter(Boolean))];
+    const lines = [
+      "PIERCING LAB — Export des données personnelles",
+      "Export du " + fmtDate(new Date()),
+      "",
+      "Nom(s) : " + (names.join(", ") || "—"),
+      "Téléphone(s) : " + (phones.join(", ") || "—"),
+      "Nombre de demandes : " + list.length
+    ];
+    list.forEach((a, i) => {
+      const hasConsent = a.consent === true;
+      lines.push(
+        "", "--- Demande " + (i + 1) + " ---",
+        "Nom : " + (a.name || "—"),
+        "Téléphone : " + (a.phone || "—"),
+        "Zone : " + (a.zone || "—"),
+        "Emplacement : " + (a.emplacement || "—"),
+        "Type (libellé enregistré) : " + (a.piercingType || "—"),
+        "Date et heure souhaitées : " + (a.requestedDateTime ? fmtDate(new Date(a.requestedDateTime)) : "—"),
+        "Statut : " + (a.status || "Nouveau"),
+        "Demande reçue le : " + fmtDate(tsToDate(a.createdAt)),
+        "Consentement : " + (hasConsent ? "Oui" : "Non enregistré (demande antérieure au formulaire de consentement)"),
+        "Consentement enregistré le : " + (hasConsent ? fmtDate(tsToDate(a.consentAt)) : "—"),
+        "Version de la politique de confidentialité : " + (a.policyVersion || "—"),
+        "Déclaration d'âge : " + (a.ageDeclaration === true ? "Oui" : "Non enregistrée")
+      );
+    });
+    return lines.join("\n") + "\n";
+  }
+
+  function downloadText(filename, text){
+    const blob = new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportPerson(phone){
+    const list = personRequests(phone);
+    if (!list.length){
+      setApptMsg("Aucune demande trouvée pour ce numéro.", true);
+      return;
+    }
+    const first = list[0].name || "personne";
+    const slug = String(first).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || "personne";
+    downloadText("donnees-piercing-lab-" + slug + "-" + new Date().toISOString().slice(0, 10) + ".txt", buildExport(list));
+    setApptMsg("Export téléchargé : " + list.length + (list.length > 1 ? " demandes." : " demande."));
+  }
+
+  async function deletePerson(phone){
+    const list = personRequests(phone);
+    if (!list.length){
+      setApptMsg("Aucune demande trouvée pour ce numéro.", true);
+      return;
+    }
+    const names = [...new Set(list.map(a => a.name).filter(Boolean))].join(", ") || "cette personne";
+    const ok = await confirmDialog({
+      title: "Supprimer toutes les données de cette personne ?",
+      text: list.length + (list.length > 1 ? " demandes" : " demande") + " (" + names + ") seront supprimées définitivement. Pense à exporter ses données d'abord si elle les demande. Cette action est irréversible.",
+      okLabel: "Supprimer " + list.length + (list.length > 1 ? " demandes" : " demande")
+    });
+    if (!ok) return;
+    try {
+      await deleteMany(list.map(a => a.id));
+      setApptMsg(list.length + (list.length > 1 ? " demandes supprimées." : " demande supprimée."));
+    } catch(err){
+      setApptMsg("Suppression impossible : " + err.message, true);
+    }
+  }
+
+  // ---- Purge proposée (jamais automatique) des rendez-vous « Terminé » anciens ----
+  function retentionMonths(){
+    const n = Number(window.KS_CONFIG && window.KS_CONFIG.dureeConservationMois);
+    return n > 0 ? n : 12;
+  }
+  // Date de référence : passage à « Terminé » si connu, sinon date du rendez-vous, sinon date de la demande
+  function closedSince(a){
+    return tsToDate(a.statusUpdatedAt) || (a.requestedDateTime ? new Date(a.requestedDateTime) : null) || tsToDate(a.createdAt);
+  }
+  function purgeCandidates(){
+    const limit = new Date();
+    limit.setMonth(limit.getMonth() - retentionMonths());
+    return apptItems.filter(a => {
+      if (a.status !== 'Terminé') return false;
+      const d = closedSince(a);
+      return d && !isNaN(d) && d < limit;
+    });
+  }
+
+  async function runPurge(){
+    const list = purgeCandidates();
+    if (!list.length) return;
+    const months = retentionMonths();
+    const ok = await confirmDialog({
+      title: "Supprimer les rendez-vous terminés anciens ?",
+      text: list.length + (list.length > 1 ? " rendez-vous « Terminé » datent" : " rendez-vous « Terminé » date") + " de plus de " + months + " mois et seront supprimés définitivement. Aucune suppression n'a lieu sans ta confirmation. Cette action est irréversible.",
+      okLabel: "Supprimer " + list.length + (list.length > 1 ? " rendez-vous" : " rendez-vous")
+    });
+    if (!ok) return;
+    try {
+      await deleteMany(list.map(a => a.id));
+      setApptMsg(list.length + (list.length > 1 ? " rendez-vous supprimés." : " rendez-vous supprimé."));
+    } catch(err){
+      setApptMsg("Suppression impossible : " + err.message, true);
+    }
+  }
+
+  document.getElementById('personExport').addEventListener('click', () => exportPerson(document.getElementById('personPhone').value));
+  document.getElementById('personDelete').addEventListener('click', () => deletePerson(document.getElementById('personPhone').value));
+  document.getElementById('purgeBtn').addEventListener('click', runPurge);
+
+  function startListeners(){
+    if (listenersStarted) return;
+    listenersStarted = true;
+
+    onSnapshot(collection(db, "ks_catalog_items"), async (snap) => {
+      catalogItems = snap.docs.map(d => {
+        const data = d.data();
+        return { ...data, createdAtMs: data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0 };
+      });
+      renderCatalogTable();
+
+      // Migration ponctuelle depuis l'ancien format (un seul document avec photo unique par article)
+      if (catalogItems.length === 0){
+        try {
+          const legacySnap = await getDoc(doc(db, "ks_catalog", "items"));
+          const legacyItems = (legacySnap.exists() && Array.isArray(legacySnap.data().items)) ? legacySnap.data().items : [];
+          for (const legacy of legacyItems){
+            const material = legacy.material === 'Acier chirurgical' ? 'Acier inoxydable' : (legacy.material || 'Acier inoxydable');
+            const photo = legacy.photoUrl || '';
+            const id = legacy.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
+            const legacyBatch = writeBatch(db);
+            legacyBatch.set(doc(db, "ks_catalog_items", id), {
+              id, name: legacy.name || '', price: legacy.price || 0,
+              type: 'Piercing', category: legacy.category || 'Autres',
+              material, description: legacy.description || '',
+              available: true, featured: false,
+              coverThumb: photo, photoCount: photo ? 1 : 0,
+              createdAt: serverTimestamp()
+            });
+            legacyBatch.set(doc(db, "ks_catalog_items", id, "meta", "gallery"), {
+              photos: photo ? [{ photoId: makePhotoId(), thumb: photo, fullSmall: photo, fullLarge: photo }] : []
+            });
+            await legacyBatch.commit();
+          }
+        } catch(err){
+          console.warn("Migration catalogue échouée :", err.message);
+        }
+      }
+    }, (err) => {
+      console.warn("Catalogue indisponible :", err.message);
+      document.getElementById('catalogTableBody').innerHTML =
+        '<tr class="empty-row"><td colspan="6">Impossible de charger le catalogue pour le moment. Réessayez, ou vérifiez les règles de sécurité Firestore (contactez le support technique si besoin).</td></tr>';
+    });
+
+    const apptQuery = query(collection(db, "ks_appointments"), orderBy("createdAt", "desc"));
+    onSnapshot(apptQuery, (snap) => {
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAppointments(items);
+      renderDashboard();
+    }, (err) => {
+      console.warn("Rendez-vous indisponibles :", err.message);
+      document.getElementById('apptBoard').innerHTML =
+        '<p class="col-empty board-error">Impossible de charger les demandes de rendez-vous pour le moment. Réessayez, ou contactez le support technique.</p>';
+    });
+
+    onSnapshot(doc(db, "ks_custom_values", "lists"), (snap) => {
+      customValues = snap.exists() ? { types: snap.data().types || [], categories: snap.data().categories || [], lastValidated: snap.data().lastValidated } : { types: [], categories: [] };
+      renderDashboard();
+      if (itemModalOverlay.classList.contains('show')) populateDynamicOptions();
+    }, (err) => console.warn("Valeurs personnalisées indisponibles :", err.message));
+
+    onSnapshot(collection(db, "ks_pending_values"), (snap) => {
+      pendingValues = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderPendingTable();
+    }, (err) => console.warn("Valeurs en attente indisponibles :", err.message));
+
+    listenSettings();
+    checkLegalConfig();
+  }
+
+  // ---- Garde-fou : champs obligatoires vides (visible seulement une fois connecté) ----
+  function missingFields(){
+    const cfg = window.KS_CONFIG || {};
+    return (cfg.REQUIRED || []).filter(([key]) => {
+      const v = key.split('.').reduce((o, k) => (o ? o[k] : undefined), cfg);
+      return v === undefined || v === null || String(v).trim() === '';
+    });
+  }
+  function checkLegalConfig(){
+    const box = document.getElementById('configWarning');
+    if (!window.KS_CONFIG){
+      box.textContent = "Le fichier legal-config.js est introuvable : les pages légales ne peuvent pas s'afficher correctement.";
+      box.hidden = false;
+      return;
+    }
+    const missing = missingFields();
+    box.hidden = !missing.length;
+    if (!missing.length) return;
+    box.innerHTML = `<details><summary>${missing.length} information(s) à demander à la gérante avant la mise en ligne</summary>
+      <ul>${missing.map(([, label]) => `<li>${escHtml(label)}</li>`).join('')}</ul></details>
+      <button type="button" class="icon-btn" id="copySheetBtn">Copier la fiche à remplir</button>`;
+    document.getElementById('copySheetBtn').addEventListener('click', async e => {
+      const text = 'Piercing LAB — informations à compléter pour le site\n\n' +
+        missing.map(([, label], i) => (i + 1) + '. ' + label + ' :\n').join('\n');
+      try { await navigator.clipboard.writeText(text); e.target.textContent = 'Fiche copiée ✓'; }
+      catch(err){ window.prompt('Copie ce texte :', text); }
+    });
+  }
+
+  // ---- Réglages du site (document ks_settings/public, lu par le site public) ----
+  const SETTINGS_REF = doc(db, "ks_settings", "public");
+  const DEFAULT_WA_NUMBER = "2290153384118";
+  const setStudioOpen = document.getElementById('setStudioOpen');
+  const setWhatsapp = document.getElementById('setWhatsapp');
+  const setSave = document.getElementById('setSave');
+  const settingsState = document.getElementById('settingsState');
+  const settingsStatus = document.getElementById('settingsStatus');
+  let settingsListening = false;
+  let settingsInitTried = false;
+
+  function showSettingsStatus(message, isError){
+    settingsStatus.textContent = message;
+    settingsStatus.classList.toggle('is-error', !!isError);
+  }
+
+  function listenSettings(){
+    if (settingsListening) return;
+    settingsListening = true;
+    onSnapshot(SETTINGS_REF, async (snap) => {
+      if (!snap.exists()){
+        // Première fois : la boutique est déjà ouverte, on crée le document avec studioOuvert à vrai
+        if (!settingsInitTried){
+          settingsInitTried = true;
+          try {
+            await setDoc(SETTINGS_REF, { studioOuvert: true, whatsappNumber: DEFAULT_WA_NUMBER }, { merge: true });
+          } catch(err){
+            settingsState.textContent = "Réglages indisponibles.";
+            showSettingsStatus("Impossible de créer les réglages : " + err.message, true);
+          }
+        }
+        return;
+      }
+      const data = snap.data();
+      applyPromo(data.promo);
+      const open = data.studioOuvert !== false;
+      setStudioOpen.checked = open;
+      setStudioOpen.disabled = false;
+      if (document.activeElement !== setWhatsapp) setWhatsapp.value = data.whatsappNumber || DEFAULT_WA_NUMBER;
+      settingsState.textContent = open
+        ? "Le site affiche : studio ouvert (rendez-vous possibles)."
+        : "Le site affiche : ouverture prochaine (rendez-vous masqués).";
+    }, (err) => {
+      settingsState.textContent = "Réglages indisponibles.";
+      showSettingsStatus("Impossible de lire les réglages : " + err.message, true);
+    });
+  }
+
+  setStudioOpen.addEventListener('change', async () => {
+    const wanted = setStudioOpen.checked;
+    setStudioOpen.disabled = true;
+    try {
+      await setDoc(SETTINGS_REF, { studioOuvert: wanted }, { merge: true });
+      showSettingsStatus(wanted ? "Studio ouvert : enregistré." : "Ouverture prochaine : enregistré.");
+    } catch(err){
+      setStudioOpen.checked = !wanted;
+      showSettingsStatus("Enregistrement impossible : " + err.message, true);
+    } finally {
+      setStudioOpen.disabled = false;
+    }
+  });
+
+  async function saveWhatsappNumber(){
+    const digits = String(setWhatsapp.value || '').replace(/\D/g, '');
+    if (digits.length < 8 || digits.length > 15){
+      showSettingsStatus("Numéro invalide : entre 8 et 15 chiffres, avec l'indicatif (par exemple 2290153384118).", true);
+      return;
+    }
+    setSave.disabled = true;
+    try {
+      await setDoc(SETTINGS_REF, { whatsappNumber: digits }, { merge: true });
+      setWhatsapp.value = digits;
+      showSettingsStatus("Numéro WhatsApp enregistré : " + digits + ".");
+    } catch(err){
+      showSettingsStatus("Enregistrement impossible : " + err.message, true);
+    } finally {
+      setSave.disabled = false;
+    }
+  }
+  setSave.addEventListener('click', saveWhatsappNumber);
+  setWhatsapp.addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); saveWhatsappNumber(); } });
+
+  // =====================================================================
+  //  Tableau de bord, promotion, aperçu, annulation, colonnes, messages
+  // =====================================================================
+  function toast(message, opts){
+    const o = opts || {};
+    const box = document.getElementById('toasts');
+    const t = document.createElement('div');
+    if (/^Erreur/.test(message)) o.error = true;
+    t.className = 'toast' + (o.error ? ' is-error' : '');
+    t.setAttribute('role', o.error ? 'alert' : 'status');
+    const s = document.createElement('span'); s.textContent = message; t.appendChild(s);
+    if (o.action){
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = o.action;
+      b.addEventListener('click', () => { t.remove(); o.run(); });
+      t.appendChild(b);
+    }
+    box.appendChild(t);
+    setTimeout(() => t.remove(), o.duration || (o.action || o.error ? 8000 : 3500));
+  }
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function goTo(panel){ document.querySelector(`.nav-item[data-panel="${panel}"]`).click(); window.scrollTo(0, 0); }
+
+  // ---- Promotion (ks_settings/public, champ promo) ----
+  let promo = null;
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const frDay = s => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  function promoState(p){
+    if (!p || !p.active || !(p.percent >= 1 && p.percent <= 90)) return 'off';
+    if (p.start && todayStr() < p.start) return 'scheduled';
+    if (p.end && todayStr() > p.end) return 'ended';
+    return 'active';
+  }
+  function promoText(p){
+    const st = promoState(p);
+    if (st === 'off') return 'Aucune promotion active';
+    const head = (p.label || 'Promotion') + ' · -' + p.percent + ' %';
+    if (st === 'scheduled') return 'Programmée à partir du ' + frDay(p.start) + ' — ' + head;
+    if (st === 'ended') return 'Terminée le ' + frDay(p.end) + ' — ' + head;
+    return head + (p.end ? ' · active jusqu’au ' + frDay(p.end) : ' · active');
+  }
+  const $ = id => document.getElementById(id);
+  function readPromoForm(){
+    return { active: $('promoActive').checked, label: $('promoLabel').value.trim().slice(0, 40), percent: Math.round(Number($('promoPercent').value)) || 0,
+      start: $('promoStart').value, end: $('promoEnd').value, scope: $('promoScope').value, strike: $('promoStrike').checked };
+  }
+  function updatePromoPreview(){
+    const p = readPromoForm();
+    $('promoPreview').textContent = p.active ? promoText(p) : 'Promotion désactivée';
+  }
+  let promoDirty = false;
+  function applyPromo(p){
+    promo = p || null;
+    if (!promoDirty){
+      const v = promo || {};
+      $('promoActive').checked = !!v.active; $('promoLabel').value = v.label || ''; $('promoPercent').value = v.percent || '';
+      $('promoStart').value = v.start || ''; $('promoEnd').value = v.end || ''; $('promoScope').value = v.scope || 'all';
+      $('promoStrike').checked = v.strike !== false;
+      updatePromoPreview();
+    }
+    renderDashboard();
+  }
+  $('promoForm').addEventListener('input', () => { promoDirty = true; updatePromoPreview(); });
+  $('promoForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const p = readPromoForm(), msg = $('promoMsg');
+    let err = '';
+    if (p.active && !(p.percent >= 1 && p.percent <= 90)) err = 'Le pourcentage doit être compris entre 1 et 90.';
+    else if (p.active && !p.label) err = 'Donne un nom à la promotion.';
+    else if (p.start && p.end && p.end < p.start) err = 'La date de fin est avant la date de début.';
+    msg.textContent = err; msg.classList.toggle('is-error', !!err);
+    if (err) return;
+    $('promoSave').disabled = true;
+    try {
+      await setDoc(SETTINGS_REF, { promo: { ...p, updatedAt: new Date().toISOString() } }, { merge: true });
+      promoDirty = false;
+      toast('Promotion enregistrée.');
+    } catch(ex){
+      toast('Enregistrement impossible : ' + ex.message, { error: true });
+    } finally { $('promoSave').disabled = false; }
+  });
+
+  // ---- Filtres du catalogue ----
+  let catFilter = 'all';
+  const CAT_FILTERS = [['all', 'Tous'], ['rupture', 'En rupture'], ['nophoto', 'Sans photo'], ['featured', 'Mis en avant'], ['promo', 'En promotion']];
+  function matchCat(i, f){
+    if (f === 'rupture') return i.available === false;
+    if (f === 'nophoto') return !i.coverThumb;
+    if (f === 'featured') return !!i.featured;
+    if (f === 'promo') return !!i.promo;
+    return true;
+  }
+  function renderCatFilters(){
+    $('catFilters').innerHTML = CAT_FILTERS.map(([k, l]) =>
+      `<button type="button" class="chip" data-cat="${k}" aria-pressed="${k === catFilter}">${l} <b>${catalogItems.filter(i => matchCat(i, k)).length}</b></button>`).join('');
+    const zone = $('catZone'), cur = zone.value;
+    const cats = [...new Set(catalogItems.map(i => i.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    zone.innerHTML = '<option value="">Tous les emplacements</option>' + cats.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
+    zone.value = cats.includes(cur) ? cur : '';
+  }
+  $('catFilters').addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    catFilter = b.dataset.cat; renderCatalogTable();
+  });
+  $('catZone').addEventListener('change', () => renderCatalogTable());
+
+  // ---- Tableau de bord ----
+  function renderDashboard(){
+    const count = f => catalogItems.filter(i => matchCat(i, f)).length;
+    $('dNew').textContent = apptItems.filter(a => (a.status || 'Nouveau') === 'Nouveau').length;
+    $('dOut').textContent = count('rupture'); $('dNoPhoto').textContent = count('nophoto'); $('dFeat').textContent = count('featured');
+    $('dPromo').textContent = promoText(promo);
+    $('dPromoCard').classList.toggle('is-active', promoState(promo) === 'active');
+
+    const soon = apptItems.filter(a => a.requestedDateTime && (a.status || 'Nouveau') !== 'Terminé' && new Date(a.requestedDateTime) >= new Date(new Date().setHours(0, 0, 0, 0)))
+      .sort((a, b) => new Date(a.requestedDateTime) - new Date(b.requestedDateTime)).slice(0, 5);
+    const short = d => d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    $('dSoon').innerHTML = soon.length ? soon.map(a => `<li><span>${escHtml(a.name || '—')} · ${escHtml(a.piercingType || '—')}</span><small>${short(new Date(a.requestedDateTime))}</small></li>`).join('') : '<li><span>Aucun rendez-vous à venir.</span></li>';
+
+    // Activité récente : déduite des dates déjà enregistrées
+    const ev = [];
+    const add = (when, text) => { const d = tsToDate(when); if (d && !isNaN(d)) ev.push([d, text]); };
+    apptItems.forEach(a => {
+      add(a.createdAt, 'Demande de ' + (a.name || 'une personne'));
+      if (a.statusUpdatedAt) add(a.statusUpdatedAt, (a.name || 'Demande') + ' : ' + a.status);
+    });
+    catalogItems.forEach(i => {
+      add(i.createdAt, 'Bijou ajouté : ' + i.name);
+      if (i.updatedAt) add(i.updatedAt, 'Bijou modifié : ' + i.name);
+    });
+    if (customValues.lastValidated) add(customValues.lastValidated.at, 'Valeur validée : ' + customValues.lastValidated.value);
+    if (promo && promo.updatedAt) add(promo.updatedAt, promo.active ? 'Promotion mise à jour' : 'Promotion désactivée');
+    ev.sort((a, b) => b[0] - a[0]);
+    $('dActivity').innerHTML = ev.length ? ev.slice(0, 6).map(([d, t]) => `<li><span>${escHtml(t)}</span><small>${short(d)}</small></li>`).join('') : '<li><span>Rien à afficher pour le moment.</span></li>';
+  }
+  document.querySelectorAll('[data-dash]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.dash;
+    if (k === 'new'){ apptFilter = 'Nouveau'; renderAppointments(apptItems); goTo('panelAppointments'); }
+    else if (k === 'promo') goTo('panelSettings');
+    else { catFilter = k; renderCatalogTable(); goTo('panelCatalog'); }
+  }));
+  $('dashAdd').addEventListener('click', () => openItemModal(null));
+
+  // ---- Aperçu du bijou ----
+  function updatePreview(){
+    const price = Number($('itemPrice').value) || 0;
+    const applies = promoState(promo) === 'active' && (promo.scope !== 'checked' || $('itemPromo').checked);
+    const photo = pendingPhotos[0];
+    const src = photo ? (photo.fullSmall || photo.thumb) : '';
+    const now = applies ? Math.round(price * (100 - promo.percent) / 100) : price;
+    $('pvCard').innerHTML = `${src ? `<img class="pv-img" src="${escHtml(src)}" alt="">` : '<div class="pv-img"></div>'}
+      ${applies ? `<span class="pv-tag">-${promo.percent} %</span>` : ''}
+      <div class="pv-body"><b>${escHtml($('itemName').value || 'Nom du bijou')}</b>
+      ${applies && promo.strike !== false ? `<s class="pv-old">${formatPrice(price)}</s>` : ''}<span class="pv-price">${formatPrice(now)}</span>
+      <div class="field-hint">${pendingPhotos.length > 1 ? '1/' + pendingPhotos.length + ' · ' : ''}${$('itemAvailable').checked ? 'Disponible' : 'Actuellement indisponible'}${$('itemFeatured').checked ? ' · ★ Coup de cœur' : ''}</div></div>`;
+  }
+  $('itemForm').addEventListener('input', updatePreview);
+  $('itemForm').addEventListener('change', updatePreview);
+
+  // ---- Suppressions avec « Annuler » ----
+  async function restoreItem(item, photos){
+    const data = { ...item }; delete data.createdAtMs;
+    try {
+      const batch = writeBatch(db);
+      batch.set(doc(db, "ks_catalog_items", item.id), { ...data, photoCount: photos.length });
+      batch.set(doc(db, "ks_catalog_items", item.id, "meta", "gallery"), { photos });
+      await batch.commit();
+      toast('Bijou restauré.');
+    } catch(err){ toast('Restauration impossible : ' + err.message, { error: true, action: 'Réessayer', run: () => restoreItem(item, photos) }); }
+  }
+  async function restorePhoto(itemId, photo, index){
+    try {
+      const snap = await getDoc(doc(db, "ks_catalog_items", itemId, "meta", "gallery"));
+      const photos = (snap.exists() && snap.data().photos) || [];
+      photos.splice(Math.min(index, photos.length), 0, photo);
+      const batch = writeBatch(db);
+      batch.set(doc(db, "ks_catalog_items", itemId, "meta", "gallery"), { photos });
+      batch.update(doc(db, "ks_catalog_items", itemId), { photoCount: photos.length, coverThumb: photos[0].thumb });
+      await batch.commit();
+      if (editingId === itemId){ pendingPhotos = photos.map(p => ({ ...p, existing: true, photoId: p.photoId || makePhotoId() })); renderPhotoList(); updatePreview(); }
+      toast('Photo restaurée.');
+    } catch(err){ toast('Restauration impossible : ' + err.message, { error: true, action: 'Réessayer', run: () => restorePhoto(itemId, photo, index) }); }
+  }
+
+  // ---- Rendez-vous en colonnes ----
+  let apptFilter = 'Tous';
+  // Numéro au format international (Bénin : 229 ; numéros à 10 chiffres commençant par 01)
+  function intlPhone(v){
+    const raw = String(v || '').trim();
+    let d = raw.replace(/\D/g, '');
+    if (raw.startsWith('+') || d.startsWith('00') || d.startsWith('229')) d = d.replace(/^00/, '');
+    else if (d.length === 8) d = '22901' + d;
+    else if (d.length === 10 && d.startsWith('01')) d = '229' + d;
+    else return '';
+    return d.length >= 10 && d.length <= 15 ? d : '';
+  }
+  function contactLinks(a){
+    const n = intlPhone(a.phone);
+    if (!n) return '<small>Numéro inexploitable pour WhatsApp ou un appel.</small>';
+    const when = a.requestedDateTime ? ' le ' + new Date(a.requestedDateTime).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+    const msg = 'Bonjour ' + (a.name || '') + ', ici Piercing LAB au sujet de votre demande de rendez-vous' + (a.piercingType ? ' (' + a.piercingType + ')' : '') + when + '.';
+    return `<a class="icon-btn wa" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="icon-btn call" href="tel:+${n}">Appeler</a>`;
+  }
+  function apptCard(a){
+    const status = a.status || 'Nouveau', who = escHtml(a.name || 'cette personne'), id = escHtml(a.id);
+    const next = APPT_STATUSES[APPT_STATUSES.indexOf(status) + 1];
+    return `<article class="appt" draggable="${matchMedia('(min-width:821px) and (pointer:fine)').matches}" data-id="${id}">
+      <strong>${escHtml(a.name || '—')}</strong>
+      <small>${escHtml(a.phone || '—')} · ${escHtml(a.piercingType || '—')}</small>
+      <small>Souhaité : ${a.requestedDateTime ? escHtml(new Date(a.requestedDateTime).toLocaleString('fr-FR')) : '—'}</small>
+      <select class="status-select status-${escHtml(status)}" data-appt="${id}" aria-label="Statut de la demande de ${who}">
+        ${APPT_STATUSES.map(s => `<option value="${s}" ${s === status ? 'selected' : ''}>${s}</option>`).join('')}
+      </select>
+      ${next ? `<button type="button" class="btn btn-outline" data-next="${id}" data-to="${next}">Passer à « ${next} »</button>` : ''}
+      <div class="appt-actions">${contactLinks(a)}
+        <button type="button" class="icon-btn" data-appt-export="${id}" aria-label="Exporter les données de ${who}">Exporter</button>
+        <button type="button" class="icon-btn danger" data-appt-del="${id}" aria-label="Supprimer définitivement la demande de ${who}">Supprimer</button>
+      </div></article>`;
+  }
+  function renderAppointments(items){
+    apptItems = items;
+    $('apptCount').textContent = items.length + (items.length > 1 ? ' demandes' : ' demande');
+    const of = s => items.filter(a => (a.status || 'Nouveau') === s);
+    const badge = $('apptBadge'); badge.textContent = of('Nouveau').length; badge.style.display = of('Nouveau').length ? 'inline-block' : 'none';
+    $('apptFilters').innerHTML = ['Tous', ...APPT_STATUSES].map(s =>
+      `<button type="button" class="chip" data-filter="${s}" aria-pressed="${s === apptFilter}">${s} <b>${s === 'Tous' ? items.length : of(s).length}</b></button>`).join('');
+    const candidates = purgeCandidates();
+    $('purgeBox').hidden = !candidates.length;
+    if (candidates.length) $('purgeText').textContent = candidates.length + (candidates.length > 1 ? ' rendez-vous terminés depuis plus de ' : ' rendez-vous terminé depuis plus de ') + retentionMonths() + ' mois peuvent être supprimés.';
+    $('apptBoard').innerHTML = APPT_STATUSES.map(s => `<section class="col${apptFilter !== 'Tous' && apptFilter !== s ? ' is-hidden' : ''}" data-col="${s}" aria-label="${s}">
+      <h2>${s} (${of(s).length})</h2>${of(s).map(apptCard).join('') || '<p class="col-empty">Aucune demande.</p>'}</section>`).join('');
+  }
+  $('apptFilters').addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (b){ apptFilter = b.dataset.filter; renderAppointments(apptItems); } });
+  const board = $('apptBoard');
+  board.addEventListener('change', e => { if (e.target.dataset.appt) updateApptStatus(e.target.dataset.appt, e.target.value); });
+  board.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.next) updateApptStatus(b.dataset.next, b.dataset.to);
+    else if (b.dataset.apptDel) deleteAppointment(b.dataset.apptDel);
+    else if (b.dataset.apptExport){ const a = apptItems.find(x => x.id === b.dataset.apptExport); if (a) exportPerson(a.phone); }
+  });
+  board.addEventListener('dragstart', e => { const c = e.target.closest('.appt'); if (c) e.dataTransfer.setData('text/plain', c.dataset.id); });
+  board.addEventListener('dragover', e => { const c = e.target.closest('.col'); if (c){ e.preventDefault(); c.classList.add('drop'); } });
+  board.addEventListener('dragleave', e => { const c = e.target.closest('.col'); if (c && !c.contains(e.relatedTarget)) c.classList.remove('drop'); });
+  board.addEventListener('drop', e => {
+    const c = e.target.closest('.col'); if (!c) return;
+    e.preventDefault(); c.classList.remove('drop');
+    const a = apptItems.find(x => x.id === e.dataTransfer.getData('text/plain'));
+    if (a && (a.status || 'Nouveau') !== c.dataset.col) updateApptStatus(a.id, c.dataset.col);
+  });
+
+  document.getElementById('logoutBtnTop').addEventListener('click', () => document.getElementById('logoutBtn').click());
+</script>
+<script src="theme.js"></script>
+
+</body>
+</html>
