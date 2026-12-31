@@ -30,6 +30,13 @@
     if (cfg.telephoneLien) el.href = 'tel:' + cfg.telephoneLien;
   });
 
+  // Textes selon que le formulaire de rendez-vous est actif ou non
+  var withForm = cfg.formulaireRdv === true;
+  document.querySelectorAll('[data-if]').forEach(function(el){
+    if ((el.getAttribute('data-if') === 'form') !== withForm){ el.hidden = true; el.setAttribute('data-empty', ''); }
+    else if (!el.querySelector('[hidden]') || el.textContent.trim()) { if (el.getAttribute('data-if') === 'noform') el.hidden = false; }
+  });
+
   // Liste des services tiers
   var ul = document.getElementById('cfgServices');
   if (ul && Array.isArray(cfg.services)){
@@ -38,7 +45,7 @@
       var strong = document.createElement('strong');
       strong.textContent = s.nom;
       li.appendChild(strong);
-      li.appendChild(document.createTextNode(' : ' + s.usage + '.'));
+      li.appendChild(document.createTextNode(' : ' + ((withForm && s.usageFormulaire) || s.usage) + '.'));
       ul.appendChild(li);
     });
   }

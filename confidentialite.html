@@ -427,17 +427,20 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
 
 <h2>Données concernées</h2>
 <ul>
-<li><strong>Demandes de rendez-vous :</strong> nom, numéro de téléphone, zone et emplacement du piercing souhaités, date et heure souhaitées, déclaration relative à l'âge et preuve du consentement (date et version de la politique). Le studio peut ajouter un statut de suivi (nouveau, contacté, confirmé ou terminé) et les informations strictement nécessaires au traitement de la demande.</li>
+<li data-if="form"><strong>Demandes de rendez-vous :</strong> nom, numéro de téléphone, zone et emplacement du piercing souhaités, date et heure souhaitées, déclaration relative à l'âge et preuve du consentement (date et version de la politique). Le studio peut ajouter un statut de suivi (nouveau, contacté, confirmé ou terminé) et les informations strictement nécessaires au traitement de la demande.</li>
+<li data-if="noform" hidden><strong>Demandes de rendez-vous :</strong> le site ne propose pas de formulaire et n'enregistre pas vos demandes. Vous les adressez vous-même au studio par WhatsApp ou par téléphone.</li>
 <li><strong>Échanges avec le studio :</strong> informations que vous choisissez de communiquer par téléphone ou WhatsApp, notamment le contenu de vos messages. Évitez de transmettre des informations sensibles qui ne sont pas nécessaires à votre demande.</li>
 <li><strong>Navigation et fonctionnement :</strong> des informations techniques peuvent être transmises aux prestataires qui hébergent le site ou fournissent ses fonctions (par exemple adresse IP, type de navigateur, journaux techniques et données de sécurité). Le studio ne les utilise pas à des fins publicitaires.</li>
 <li><strong>Préférences locales :</strong> le site peut enregistrer sur votre appareil les clés <code>ks_favoris_v1</code> (favoris), <code>ks_settings_cache_v2</code> (copie locale de certains réglages publics), <code>ks_theme_v1</code> (préférence d'apparence) et <code>ks_splash_vu_v1</code> (affichage de l'écran de démarrage pendant la session). Ces préférences restent dans le navigateur selon le fonctionnement actuel du site et peuvent être supprimées depuis les paramètres de celui-ci.</li>
 </ul>
 
 <h2>Finalités et bases du traitement</h2>
-<p>Les données de rendez-vous sont utilisées pour recevoir et traiter votre demande, vous contacter, convenir d'un créneau et assurer le suivi de la demande. Le consentement est recueilli au moyen de la case prévue dans le formulaire. Les données strictement nécessaires au fonctionnement, à la sécurité et à la défense des droits du studio peuvent être traitées sur une autre base autorisée par la réglementation applicable.</p>
+<p data-if="form">Les données de rendez-vous sont utilisées pour recevoir et traiter votre demande, vous contacter, convenir d'un créneau et assurer le suivi de la demande. Le consentement est recueilli au moyen de la case prévue dans le formulaire. Les données strictement nécessaires au fonctionnement, à la sécurité et à la défense des droits du studio peuvent être traitées sur une autre base autorisée par la réglementation applicable.</p>
+<p data-if="noform" hidden>Les informations que vous envoyez au studio servent à répondre à votre demande, à convenir d'un créneau et à en assurer le suivi. Vous les communiquez à votre initiative.</p>
 
 <h2>Caractère facultatif ou nécessaire des informations</h2>
-<p>Les champs signalés comme obligatoires dans le formulaire sont nécessaires pour traiter la demande. Si vous ne les renseignez pas, le studio peut ne pas être en mesure de vous répondre ou de proposer un rendez-vous. Les autres informations sont facultatives, sauf indication claire contraire au moment de leur collecte.</p>
+<p data-if="form">Les champs signalés comme obligatoires dans le formulaire sont nécessaires pour traiter la demande. Si vous ne les renseignez pas, le studio peut ne pas être en mesure de vous répondre ou de proposer un rendez-vous. Les autres informations sont facultatives, sauf indication claire contraire au moment de leur collecte.</p>
+<p data-if="noform" hidden>Vous choisissez les informations que vous envoyez. Sans moyen de vous recontacter ni précision sur votre demande, le studio peut ne pas pouvoir y répondre.</p>
 
 <h2>WhatsApp et envoi de votre sélection</h2>
 <p>Les boutons de réservation ou d'envoi de sélection peuvent ouvrir WhatsApp avec un message prérempli. Le message n'est transmis que si vous choisissez de l'envoyer depuis WhatsApp. Votre utilisation de WhatsApp est également soumise aux conditions et à la politique de confidentialité de Meta. Si vous contactez le studio par ce service, le studio pourra consulter votre numéro et le contenu de vos échanges.</p>
@@ -452,7 +455,7 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
 
 <h2>Durées de conservation</h2>
 <ul>
-<li><strong>Demandes de rendez-vous :</strong> pendant le temps nécessaire à leur traitement, puis <span data-cfg="dureeConservationMois"></span> mois après leur clôture (statut « Terminé »), avant suppression, sous réserve d'une conservation plus longue imposée ou autorisée par la loi pour un motif précis.</li>
+<li data-if="form"><strong>Demandes de rendez-vous :</strong> pendant le temps nécessaire à leur traitement, puis <span data-cfg="dureeConservationMois"></span> mois après leur clôture (statut « Terminé »), avant suppression, sous réserve d'une conservation plus longue imposée ou autorisée par la loi pour un motif précis.</li>
 <li><strong>Échanges WhatsApp et téléphone :</strong> selon la durée nécessaire au suivi de la demande et les règles de conservation applicables aux comptes et appareils utilisés par le studio.</li>
 <li><strong>Préférences locales :</strong> jusqu'à leur suppression par l'utilisateur ou à l'effacement des données du navigateur ; la clé de session est normalement limitée à la session correspondante.</li>
 <li><strong>Journaux techniques :</strong> selon les durées définies par les prestataires et les besoins légitimes de sécurité.</li>
@@ -463,10 +466,12 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
 <p>Pour exercer vos droits, appelez le <a data-cfg-tel="" href="#"></a><span data-opt=""> ou écrivez à <a data-cfg-mailto="" href="#"></a></span>, en indiquant les éléments raisonnablement nécessaires pour retrouver votre demande. Ne transmettez pas de pièce d'identité spontanément ; le studio ne pourra en demander une que si cela est nécessaire et proportionné pour vérifier votre identité. Vous pouvez également saisir l'Autorité de protection des données à caractère personnel (APDP) du Bénin.</p>
 
 <h2>Mineurs</h2>
-<p>Le formulaire demande de déclarer avoir <span data-cfg="seuilAge"></span> ans ou plus, ou disposer de l'autorisation d'un parent ou tuteur. Le site ne demande pas la date de naissance dans le cadre du formulaire décrit ici. Les conditions correspondantes figurent dans les <a href="conditions.html">conditions</a>.</p>
+<p data-if="form">Le formulaire demande de déclarer avoir <span data-cfg="seuilAge"></span> ans ou plus, ou disposer de l'autorisation d'un parent ou tuteur. Le site ne demande pas la date de naissance dans le cadre du formulaire décrit ici. Les conditions correspondantes figurent dans les <a href="conditions.html">conditions</a>.</p>
+<p data-if="noform" hidden>Si vous avez moins de <span data-cfg="seuilAge"></span> ans, l'autorisation d'un parent ou tuteur est nécessaire pour une prestation. Les conditions correspondantes figurent dans les <a href="conditions.html">conditions</a>.</p>
 
 <h2>Sécurité et confidentialité</h2>
-<p>L'accès aux demandes de rendez-vous est réservé au studio, par un espace protégé par identifiants, et les données sont transmises par des connexions sécurisées. Aucun système n'étant infaillible, le studio se limite aux données utiles à votre demande.</p>
+<p data-if="form">L'accès aux demandes de rendez-vous est réservé au studio, par un espace protégé par identifiants, et les données sont transmises par des connexions sécurisées. Aucun système n'étant infaillible, le studio se limite aux données utiles à votre demande.</p>
+<p data-if="noform" hidden>Vos échanges avec le studio ont lieu sur ses comptes WhatsApp et téléphone, dont l'accès lui est réservé. Aucun système n'étant infaillible, n'envoyez que les informations utiles à votre demande.</p>
 <p>En cas d'incident susceptible d'affecter les données personnelles, le studio en évalue les conséquences, prend les mesures correctives nécessaires et effectue les notifications requises par la réglementation applicable.</p>
 
 <h2>Cookies et traceurs</h2>

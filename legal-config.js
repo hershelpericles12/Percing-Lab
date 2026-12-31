@@ -38,7 +38,8 @@ window.KS_CONFIG = {
 
   // --- Services tiers utilisés par le site ---
   services: [
-    { nom: 'Firebase (Google LLC)', usage: 'base de données des demandes de rendez-vous, du catalogue et des réglages du site ; chargement des scripts du site' },
+    { nom: 'Firebase (Google LLC)', usage: 'base de données du catalogue et des réglages du site ; chargement des scripts du site',
+      usageFormulaire: 'base de données des demandes de rendez-vous, du catalogue et des réglages du site ; chargement des scripts du site' },
     { nom: 'Cloudinary', usage: 'hébergement et diffusion des photos du site (bijoux, équipe)' },
     { nom: 'WhatsApp (groupe Meta)', usage: 'messagerie utilisée à votre initiative pour commander un bijou ou échanger avec le studio' }
   ],
@@ -47,9 +48,12 @@ window.KS_CONFIG = {
   reseaux: { instagram: '', facebook: '', tiktok: '' },
 
   // --- Formulaire de rendez-vous ---
+  // false : rendez-vous par WhatsApp uniquement. true : réactive le formulaire du site
+  // (à faire seulement quand la formalité APDP est réglée ; changer aussi policyVersion).
+  formulaireRdv: false,
   seuilAge: 18,                            // âge minimum de la déclaration
-  policyVersion: '1.2',                    // à changer quand la politique de confidentialité change
-  dateMiseAJour: '30 décembre 2026',          // date de la dernière mise à jour des pages légales
+  policyVersion: '1.3',                    // à changer quand la politique de confidentialité change
+  dateMiseAJour: '31 décembre 2026',          // date de la dernière mise à jour des pages légales
 
   // --- Données personnelles ---
   dureeConservationMois: 12,               // à valider ; doit rester cohérente avec la purge de l'admin

@@ -448,7 +448,8 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
 <p>Pour toute réclamation, contactez le studio au <a data-cfg-tel="" href="#"></a><span data-opt=""> ou par e-mail à <a data-cfg-mailto="" href="#"></a></span>, en indiquant la commande concernée et le motif de la demande.</p>
 
 <h2>Demandes et confirmation de rendez-vous</h2>
-<p>La demande envoyée au moyen du formulaire du site n'est pas une réservation confirmée. Le studio vous contacte par WhatsApp ou par téléphone pour confirmer la possibilité du créneau, la prestation envisagée et les éventuelles conditions préalables. Ne vous déplacez pas sur la seule base de l'envoi du formulaire sans confirmation du studio.</p>
+<p data-if="form">La demande envoyée au moyen du formulaire du site n'est pas une réservation confirmée. Le studio vous contacte par WhatsApp ou par téléphone pour confirmer la possibilité du créneau, la prestation envisagée et les éventuelles conditions préalables. Ne vous déplacez pas sur la seule base de l'envoi du formulaire sans confirmation du studio.</p>
+<p data-if="noform" hidden>Les rendez-vous se demandent par WhatsApp ou par téléphone. Un message envoyé n'est pas une réservation confirmée : attendez la confirmation du studio (créneau, prestation envisagée et éventuelles conditions préalables) avant de vous déplacer.</p>
 <ul>
 <li><strong>Annulation :</strong> <span data-cfg="annulationRdv"></span></li>
 <li><strong>Report :</strong> <span data-cfg="reportRdv"></span></li>
@@ -460,8 +461,10 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
 <p>Le studio peut reporter ou refuser une prestation lorsqu'il estime, pour des raisons de sécurité, d'hygiène, de consentement ou de faisabilité, qu'elle ne peut pas être réalisée dans de bonnes conditions. Les consignes de soins remises après la prestation doivent être suivies. En cas de douleur importante, de réaction inhabituelle ou de signe d'infection, demandez rapidement conseil à un professionnel de santé.</p>
 
 <h2>Mineurs et consentement</h2>
-<p>Le formulaire demande de déclarer avoir <span data-cfg="seuilAge"></span> ans ou plus, ou disposer de l'autorisation d'un parent ou tuteur. <span data-opt="">Règle applicable aux mineurs : <span data-cfg="regleMineurs"></span></span></p>
-<p>Avant toute prestation concernant un mineur, le studio vérifie l'identité, l'autorisation et les conditions légales applicables. La déclaration cochée sur le site ne remplace pas les vérifications et consentements nécessaires le jour du rendez-vous.</p>
+<p data-if="form">Le formulaire demande de déclarer avoir <span data-cfg="seuilAge"></span> ans ou plus, ou disposer de l'autorisation d'un parent ou tuteur. <span data-opt="">Règle applicable aux mineurs : <span data-cfg="regleMineurs"></span></span></p>
+<p data-if="noform" hidden>Si vous avez moins de <span data-cfg="seuilAge"></span> ans, l'autorisation d'un parent ou tuteur est nécessaire. <span data-opt="">Règle applicable aux mineurs : <span data-cfg="regleMineurs"></span></span></p>
+<p data-if="form">Avant toute prestation concernant un mineur, le studio vérifie l'identité, l'autorisation et les conditions légales applicables. La déclaration cochée sur le site ne remplace pas les vérifications et consentements nécessaires le jour du rendez-vous.</p>
+<p data-if="noform" hidden>Avant toute prestation concernant un mineur, le studio vérifie l'identité, l'autorisation et les conditions légales applicables.</p>
 
 <h2>Données personnelles</h2>
 <p>Les informations transmises dans le cadre d'une demande de rendez-vous sont traitées conformément à la <a href="confidentialite.html">politique de confidentialité</a>. Les visiteurs peuvent y consulter les finalités, les destinataires, les durées de conservation et les modalités d'exercice de leurs droits.</p>

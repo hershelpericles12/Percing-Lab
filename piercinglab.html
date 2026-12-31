@@ -38,6 +38,7 @@
 </script>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <script src="legal-config.js"></script>
+<script>if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');</script>
 <style>
   /* =====================================================================
      THÈMES — variables de couleur (phase M1)
@@ -1098,7 +1099,7 @@
   .hero-slides img.on{ opacity:1; }
   .hero-frame::after{ display:none; }
   @media (max-width:1023px){
-    .hero-slides img{ top:64px; height:calc(100% - 64px); -webkit-mask-image:linear-gradient(transparent, #000 16%); mask-image:linear-gradient(transparent, #000 16%); }
+    .hero-slides img{ top:64px; height:calc(100% - 64px); }
     .hero-frame video, .hero-frame .hero-poster{ top:64px; height:calc(100% - 64px); }
   }
   .hero-visual::after{ content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(12,11,9,.55), rgba(12,11,9,0) 30%, rgba(12,11,9,.1) 50%, rgba(12,11,9,.78) 76%, #0C0B09); }
@@ -1115,6 +1116,16 @@
     .hero-visual::after{ background:linear-gradient(90deg, #0C0B09, rgba(12,11,9,.45) 18%, rgba(12,11,9,0) 45%), linear-gradient(180deg, rgba(12,11,9,.65), transparent 24%, transparent 74%, rgba(12,11,9,.9)); }
     .hero-dots, body.promo-on .hero-dots{ top:auto; bottom:24px; right:28px; }
   }
+
+  /* Correctif téléphone : bandes parasites en haut (flou et masque au-dessus de la vidéo) */
+  @media (max-width:1023px){
+    .hero-visual::after{ background:linear-gradient(180deg, #0C0B09 0, #0C0B09 64px, rgba(12,11,9,0) 130px), linear-gradient(180deg, rgba(12,11,9,0) 50%, rgba(12,11,9,.78) 76%, #0C0B09); }
+  }
+  /* Android seulement : certaines puces graphiques laissent des traînées avec le flou animé */
+  html.android body header, html.android body header.scrolled, html.android body.liquid-glass header.scrolled{ -webkit-backdrop-filter:none; backdrop-filter:none; }
+  html.android body header.scrolled, html.android body.liquid-glass header.scrolled{ background:color-mix(in srgb, var(--bg) 96%, transparent) !important; }
+  html.android header .brand .bl{ filter:none; }
+  html.android .gc{ filter:none; }
 
   @media (prefers-reduced-motion:reduce){ *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; animation-delay:0ms !important; transition-duration:.01ms !important; } }
   @media (prefers-reduced-transparency:reduce){ header, .slidebar, .mobile-cta, header .brand::before{ background:var(--surface) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; } }
@@ -3122,6 +3133,7 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
   // Configuration légale (fichier legal-config.js) ; valeurs de secours si le fichier est absent
   const CFG = window.KS_CONFIG || {};
   const POLICY_VERSION = CFG.policyVersion || '1.0';
+  const FORM_ON = CFG.formulaireRdv === true;   // réglage dans legal-config.js
   const AGE_MIN = Number(CFG.seuilAge) || 18;
   document.getElementById('rdvAgeNum').textContent = AGE_MIN;
 
@@ -3155,6 +3167,7 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
 
   rdvForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!FORM_ON) return;
     rdvError.hidden = true;
     rdvConfirm.classList.remove('show');
     rdvBtn.disabled = true;
@@ -3302,9 +3315,24 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
       ? 'Choisissez la zone et l\u2019emplacement, indiquez vos disponibilités : nous vous confirmons ensuite le créneau par WhatsApp ou par appel téléphonique.'
       : 'Le studio n\u2019est pas encore ouvert. Laissez-nous un message pour être prévenue dès l\u2019ouverture.';
     rdvSteps.hidden = !open;
-    rdvForm.hidden = !open;
-    rdvClosed.hidden = open;
+    rdvForm.hidden = !open || !FORM_ON;
+    rdvClosed.hidden = open && FORM_ON;
     rdvNotifyBtn.href = waLink(MSG_NOTIFY);
+
+    // Formulaire désactivé : la prise de rendez-vous passe par WhatsApp
+    if (open && !FORM_ON){
+      rdvNote.textContent = 'Écrivez-nous sur WhatsApp avec la zone, l\u2019emplacement et vos disponibilités : nous confirmons le créneau avec vous.';
+      const steps = rdvSteps.querySelectorAll('li');
+      if (steps[0]) steps[0].textContent = 'Vous nous écrivez la zone, l\u2019emplacement et vos disponibilités.';
+      if (steps[1]) steps[1].textContent = 'Nous confirmons le créneau avec vous.';
+      rdvClosed.querySelector('.rdv-closed-title').textContent = 'Rendez-vous sur WhatsApp';
+      rdvClosed.querySelector('.rdv-closed-text').textContent = 'Le message est déjà préparé : complétez-le et envoyez-le.';
+      rdvNotifyBtn.textContent = 'Prendre rendez-vous sur WhatsApp';
+      rdvNotifyBtn.href = waLink(rdvMessage(''));
+    }
+  }
+  function rdvMessage(place){
+    return 'Bonjour ' + BRAND + ', je souhaite prendre rendez-vous.\nEmplacement : ' + place + '\nMes disponibilités : ';
   }
 
   function renderServicePrices(){
@@ -3707,7 +3735,12 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
   document.getElementById('filterChipClear').addEventListener('click', () => { if (earName){ earReset(); earClearFilter(); } });
   [filterTypeSelect, filterZoneSelect, filterCategorySelect].forEach(el => el.addEventListener('change', () => { if (earName){ earReset(); clearServiceFilter(); renderCatalog(); } }));
   document.querySelectorAll('[data-service-filter]').forEach(b => b.addEventListener('click', earReset));
-  document.getElementById('earRdv').addEventListener('click', () => {
+  document.getElementById('earRdv').addEventListener('click', (e) => {
+    if (!FORM_ON && settings.studioOuvert === true){
+      e.preventDefault();
+      window.open(waLink(rdvMessage(earName)), '_blank', 'noopener');
+      return;
+    }
     rdvZone.value = 'Oreille'; rdvZone.dispatchEvent(new Event('change'));
     rdvPlace.value = earName;
   });
