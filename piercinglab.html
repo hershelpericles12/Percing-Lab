@@ -1026,6 +1026,96 @@
   .hero-ring{ -webkit-mask-image:linear-gradient(90deg,#000 25%,transparent 68%); mask-image:linear-gradient(90deg,#000 25%,transparent 68%); }
   .slide-ring{ -webkit-mask-image:linear-gradient(135deg,#000 25%,transparent 75%); mask-image:linear-gradient(135deg,#000 25%,transparent 75%); }
 
+  /* ===== Habillage « écrin » : courbes d'or partout, mise en page riche sur grand écran ===== */
+  .gc{ position:absolute; pointer-events:none; z-index:0; filter:drop-shadow(0 0 7px rgba(212,176,42,.45)); }
+  #services{ position:relative; overflow:clip; }
+  #services > .section-inner{ position:relative; z-index:1; }
+  .gc-hero-l{ left:-80px; top:80px; width:130px; height:62%; opacity:.45; }
+  .gc-zones-r{ right:-70px; top:4%; width:130px; height:70%; opacity:.35; }
+  .deco-only{ display:none; }
+  @media (min-width:1024px){
+    .deco-only{ display:block; }
+    .gc-hero-l{ left:0; top:70px; width:clamp(70px, calc((100vw - 1240px) / 2 + 40px), 220px); height:calc(100% - 90px); opacity:1; }
+    .gc-zones-r{ right:0; width:150px; height:92%; opacity:.9; }
+    .hero{ min-height:clamp(600px, 92vh, 760px); display:flex; align-items:center; padding-top:96px; padding-bottom:40px; background:radial-gradient(60% 80% at 68% 45%, rgba(177,143,38,.20), transparent 70%), #0C0B09; }
+    .hero-inner{ grid-template-columns:minmax(0,520px); width:min(1240px, 100% - 6rem); margin-inline:auto; justify-content:start; }
+    .hero-logo, .hero-ring, .hero .orn, .arc-a{ display:none !important; }
+    .hero-title{ font-size:clamp(3rem, 4.6vw, 4.6rem); line-height:1.04; }
+    .hero-kicker{ letter-spacing:.34em; text-transform:uppercase; font-size:.8rem; color:#D4B02A; margin:0 0 1.2rem; }
+    .gc-hero-r{ right:6px; top:110px; width:110px; height:calc(100% - 170px); z-index:1; }
+
+    .trust{ position:relative; border-block:1px solid var(--gold-line); background:linear-gradient(180deg, var(--gold-soft), transparent); }
+    .trust ul{ display:grid; grid-template-columns:repeat(4,1fr); width:min(1240px, 100% - 6rem); margin:0 auto; padding:1.3rem 0; list-style:none; }
+    .trust li{ display:flex; gap:.9rem; align-items:center; justify-content:center; }
+    .trust li + li{ border-left:1px solid var(--gold-line); }
+    .trust svg{ width:38px; height:38px; flex:none; fill:none; stroke:var(--gold-text); stroke-width:1.4; }
+    .trust b{ display:block; } .trust span{ display:block; font-size:.9rem; color:var(--text-muted); }
+
+    #services > .section-inner{ display:grid; grid-template-columns:250px minmax(0,1fr); gap:2.6rem; align-items:center; max-width:1340px; }
+    #services .service-grid{ margin-top:0; gap:1.1rem; }
+    #services .service-card{ position:relative; border-radius:20px; border:1px solid rgba(212,176,42,.65); box-shadow:0 14px 40px rgba(0,0,0,.35); }
+    #services .service-photo{ aspect-ratio:4/5; }
+    #services .service-body{ position:absolute; inset:auto 0 0 0; padding:3rem 1.1rem 1rem; background:linear-gradient(transparent, rgba(8,7,5,.92) 65%); }
+    #services .service-title{ color:#F4EFE2; }
+    #services .service-text{ display:none; }
+    #services .service-btn{ align-self:flex-start; color:#F4EFE2; border-color:rgba(212,176,42,.6); }
+    #services .service-price{ color:#E9D27A; }
+
+    .about{ position:relative; overflow:clip; padding:4.5rem 0; }
+    .about-in{ position:relative; z-index:1; display:grid; grid-template-columns:1.15fr 1fr; gap:3.5rem; align-items:center; width:min(1140px, 100% - 6rem); margin:0 auto; }
+    .about-media img{ display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:26px; border:1px solid rgba(212,176,42,.65); box-shadow:0 20px 60px rgba(0,0,0,.4); }
+    .gc-about{ left:0; top:6%; width:190px; height:88%; opacity:.85; }
+    .about p{ color:var(--text-muted); max-width:44ch; margin:0 0 1.6rem; }
+    .about .section-title{ margin-bottom:1rem; }
+  }
+
+  /* ===== Vidéo en fond d'accueil ===== */
+  .hero{ display:block; padding:0; min-height:0; background:#0C0B09; }
+  .hero-visual{ position:absolute; inset:0 0 auto 0; height:clamp(300px, 54svh, 520px); }
+  .hero-visual::before{ display:none; }
+  .hero-frame{ position:absolute; inset:0; aspect-ratio:auto; border:0; border-radius:0; background:#0C0B09; }
+  .hero-frame::after{ content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(12,11,9,.55), rgba(12,11,9,0) 30%, rgba(12,11,9,0) 48%, rgba(12,11,9,.72) 76%, #0C0B09); }
+  .hero-inner{ padding:calc(clamp(300px, 54svh, 520px) - 120px) clamp(1.25rem, 5vw, 3rem) 3rem; }
+  body.promo-on .hero{ padding-top:40px; }
+  @media (max-width:1023px){ .hero-frame video, .hero-frame .hero-poster{ object-position:32% 50%; } }
+  body.promo-on .hero-frame .hero-replay, body.promo-on .hero-frame .hero-pause{ top:118px; }
+  .hero-frame .hero-replay, .hero-frame .hero-pause{ top:84px; bottom:auto; z-index:3; }
+  .hero-frame .hero-replay{ right:12px; }
+  .hero-frame .hero-pause{ right:12px; left:auto; }
+  .hero-title, .hero-sub{ text-shadow:0 2px 14px rgba(0,0,0,.75); }
+  @media (min-width:1024px){
+    .hero{ display:flex; align-items:center; min-height:clamp(600px, 92vh, 760px); }
+    .hero-visual{ inset:0 0 0 auto; width:72%; height:auto; }
+    .hero-frame::after{ background:linear-gradient(90deg, #0C0B09, rgba(12,11,9,.8) 18%, rgba(12,11,9,.15) 48%, rgba(12,11,9,0)), linear-gradient(180deg, rgba(12,11,9,.6), transparent 22%, transparent 75%, rgba(12,11,9,.85)); }
+    .hero-inner{ padding:96px 0 40px; }
+    .hero-frame .hero-replay, .hero-frame .hero-pause, body.promo-on .hero-frame .hero-replay, body.promo-on .hero-frame .hero-pause{ top:auto; bottom:28px; }
+    .hero-frame .hero-replay{ right:28px; }
+    .hero-frame .hero-pause{ right:28px; }
+  }
+
+  /* ===== Diaporama d'accueil ===== */
+  .hero-slides img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:var(--pos-m, 50% 40%); opacity:0; transition:opacity 1.2s ease; }
+  .hero-slides img.on{ opacity:1; }
+  .hero-frame::after{ display:none; }
+  @media (max-width:1023px){
+    .hero-slides img{ top:64px; height:calc(100% - 64px); -webkit-mask-image:linear-gradient(transparent, #000 16%); mask-image:linear-gradient(transparent, #000 16%); }
+    .hero-frame video, .hero-frame .hero-poster{ top:64px; height:calc(100% - 64px); }
+  }
+  .hero-visual::after{ content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(12,11,9,.55), rgba(12,11,9,0) 30%, rgba(12,11,9,.1) 50%, rgba(12,11,9,.78) 76%, #0C0B09); }
+  .hero-frame .hero-replay, .hero-frame .hero-pause{ display:none; }
+  .hero-dots{ position:absolute; z-index:3; right:12px; top:84px; display:flex; align-items:center; padding:0 6px; border-radius:999px; background:rgba(12,11,9,.6); border:1px solid rgba(212,176,42,.45); }
+  body.promo-on .hero-dots{ top:118px; }
+  .hero-dots button{ min-width:22px; height:36px; padding:0 4px; border:0; background:none; cursor:pointer; display:grid; place-items:center; color:#EFEBE0; font-size:.7rem; }
+  .hero-dots button i{ display:block; width:7px; height:7px; border-radius:99px; background:rgba(239,235,224,.45); transition:width .3s ease; }
+  .hero-dots button[aria-current="true"] i{ width:20px; background:#E9D27A; }
+  .hero-dots .hero-play{ min-width:32px; }
+  @media (min-width:1024px){
+    .hero-visual{ width:48%; }
+    .hero-slides img{ object-position:var(--pos-d, 50% 40%); }
+    .hero-visual::after{ background:linear-gradient(90deg, #0C0B09, rgba(12,11,9,.45) 18%, rgba(12,11,9,0) 45%), linear-gradient(180deg, rgba(12,11,9,.65), transparent 24%, transparent 74%, rgba(12,11,9,.9)); }
+    .hero-dots, body.promo-on .hero-dots{ top:auto; bottom:24px; right:28px; }
+  }
+
   @media (prefers-reduced-motion:reduce){ *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; animation-delay:0ms !important; transition-duration:.01ms !important; } }
   @media (prefers-reduced-transparency:reduce){ header, .slidebar, .mobile-cta, header .brand::before{ background:var(--surface) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; } }
 
@@ -1831,6 +1921,13 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
   <main id="contenu">
   <!-- ============ HERO ============ -->
   <section class="hero" id="accueil" aria-labelledby="heroTitle">
+    <div class="hero-visual">
+      <div class="hero-frame" id="heroFrame">
+        <video id="heroVideo" muted playsinline preload="none" poster="assets/hero-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+        <img class="hero-poster" id="heroPoster" src="assets/hero-poster.jpg" alt="" hidden>
+        <button type="button" class="hero-replay" id="heroReplay" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.4h4.4"/></svg><span id="heroReplayLabel">Revoir</span></button>
+      </div>
+    </div>
     <div class="hero-inner">
     <div class="hero-copy">
       <svg class="hero-logo" viewBox="195 430 694 239" role="img" aria-label="Piercing LAB"><use href="#pl-logo" x="195" y="430" width="694" height="239"/></svg>
@@ -1839,13 +1936,6 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
       <div class="hero-ctas">
         <a href="#bijoux" class="btn btn-primary">Voir les bijoux</a>
         <a href="#rendezvous" class="btn btn-ghost" id="heroSecondaryCta">Prendre rendez-vous</a>
-      </div>
-    </div>
-    <div class="hero-visual">
-      <div class="hero-frame" id="heroFrame">
-        <video id="heroVideo" muted playsinline preload="none" poster="assets/hero-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
-        <img class="hero-poster" id="heroPoster" src="assets/hero-poster.jpg" alt="" hidden>
-        <button type="button" class="hero-replay" id="heroReplay" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.4h4.4"/></svg><span id="heroReplayLabel">Revoir</span></button>
       </div>
     </div>
     </div>
@@ -3492,7 +3582,7 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
   pauseBtn.type = 'button'; pauseBtn.className = 'hero-pause'; pauseBtn.hidden = true;
   const syncPause = () => { pauseBtn.textContent = heroVideo.paused ? '▶' : '❚❚'; pauseBtn.setAttribute('aria-label', heroVideo.paused ? 'Lire la vidéo' : 'Mettre la vidéo en pause'); pauseBtn.hidden = heroVideo.ended || !heroVideo.currentSrc; };
   pauseBtn.addEventListener('click', () => { heroVideo.paused ? heroVideo.play().catch(() => {}) : heroVideo.pause(); });
-  ['play', 'pause', 'ended'].forEach(n => heroVideo.addEventListener(n, syncPause));
+  ['play', 'playing', 'pause', 'ended'].forEach(n => heroVideo.addEventListener(n, syncPause));
   document.getElementById('heroFrame').appendChild(pauseBtn);
   document.getElementById('heroPoster').setAttribute('fetchpriority', 'high');
 
@@ -3669,7 +3759,7 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
     if (!frame || !video) return;
 
     const VIDEO_SRC = 'assets/hero-video.mp4';
-    const MAX_PLAYS = 2;
+    const MAX_PLAYS = 1;
     let plays = 0;
     let posterReady = false;
     let hasPlayed = false;
@@ -3719,7 +3809,8 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
     video.addEventListener('error', showStill);
     replay.addEventListener('click', start);
 
-    if (autoplayAllowed()) start(); else showStill();
+    frame.addEventListener('diapo:on', () => { if (autoplayAllowed()) start(); else showStill(); });
+    frame.addEventListener('diapo:off', () => video.pause());
   })();
 
 
@@ -3789,6 +3880,101 @@ c-13 -12 -7 -71 8 -83 11 -9 15 -32 15 -81 0 -55 -3 -69 -15 -69 -9 0 -15 -9
 </script>
 
 <script src="theme.js"></script>
+<script>
+// Habillage grand écran : courbes d'or effilées (jamais coupées net), portrait, atouts, bloc studio
+(function(){
+  var hero = document.querySelector('.hero'), services = document.getElementById('services');
+  if (!hero || !services) return;
+  var n = 0;
+  function crescent(cls, flip){
+    var id = 'gcg' + (++n);
+    return '<svg class="gc ' + cls + '" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B18F26" stop-opacity="0"/><stop offset=".3" stop-color="#C9A93A"/><stop offset=".55" stop-color="#F6E7A1"/><stop offset=".8" stop-color="#B18F26"/><stop offset="1" stop-color="#B18F26" stop-opacity="0"/></linearGradient></defs>' +
+      '<g fill="url(#' + id + ')"' + (flip ? ' transform="matrix(-1 0 0 1 100 0)"' : '') + '>' +
+      '<path d="M4 4C106 110 106 290 4 396C92 286 92 114 4 4Z"/>' +
+      '<path opacity=".6" d="M2 60C66 140 72 262 26 372C62 262 56 146 2 60Z"/></g></svg>';
+  }
+  function add(el, where, html){ el.insertAdjacentHTML(where, html); }
+
+  add(hero, 'afterbegin', crescent('gc-hero-l', false) + crescent('gc-hero-r deco-only', true));
+  add(document.getElementById('heroTitle'), 'beforebegin', '<p class="hero-kicker deco-only">Piercing LAB — l’art du détail</p>');
+  add(services, 'afterbegin', crescent('gc-zones-r', true));
+
+  var ico = function(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
+  var items = [
+    [ico('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>'), 'Catalogue en ligne', 'Bijoux et prix en FCFA'],
+    [ico('<path d="M21 12a8 8 0 0 1-11 7l-6 2 2-5a8 8 0 1 1 15-4z"/>'), 'Commande sur WhatsApp', 'Sans paiement en ligne'],
+    [ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), 'Rendez-vous', 'Confirmé par le studio'],
+    [ico('<path d="M7 9a5 5 0 0 1 10 0c0 4-4 4-4 8a3 3 0 0 1-6 0"/><circle cx="12" cy="9" r="1.5"/>'), 'Par emplacement', 'Carte de l’oreille']
+  ];
+  add(hero, 'afterend', '<div class="trust deco-only"><ul>' + items.map(function(i){ return '<li>' + i[0] + '<div><b>' + i[1] + '</b><span>' + i[2] + '</span></div></li>'; }).join('') + '</ul></div>');
+
+  add(services, 'afterend', '<div class="about deco-only" id="studio">' + crescent('gc-about', false) +
+    '<div class="about-in"><div class="about-media"><img src="assets/brand/admin-oreille.jpg" alt="" loading="lazy"></div><div><p class="eyebrow">Le studio</p><h2 class="section-title">Des bijoux choisis avec soin</h2>' +
+    '<p>Parcourez le catalogue, gardez vos coups de cœur dans votre sélection, puis demandez votre rendez-vous.</p>' +
+    '<a class="btn btn-primary" href="#rendezvous">Prendre rendez-vous</a></div></div></div>');
+
+})();
+</script>
+<script>
+// Diaporama d'accueil : 5 photos + la vidéo
+(function(){
+  var visual = document.querySelector('.hero-visual'), frame = document.getElementById('heroFrame');
+  if (!visual || !frame) return;
+  // [fichier, cadrage mobile, cadrage ordinateur] ; null = la vidéo
+  var list = [
+    ['assets/hero-1.jpg','50% 15%','50% 45%'],
+    null,
+    ['assets/hero-2.jpg','20% 0%','20% 0%'],
+    ['assets/hero-3.jpg','35% 30%','35% 34%'],
+    ['assets/hero-4.jpg','50% 70%','50% 56%'],
+    ['assets/hero-5.jpg','55% 100%','55% 80%']
+  ];
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var c = navigator.connection, saving = !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
+  var slides = document.createElement('div'); slides.className = 'hero-slides';
+  var dots = document.createElement('div'); dots.className = 'hero-dots';
+  dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', 'Images d’accueil');
+  var imgs = list.map(function(d){
+    if (!d) return null;
+    var im = document.createElement('img'); im.alt = ''; im.dataset.src = d[0];
+    im.style.setProperty('--pos-m', d[1]); im.style.setProperty('--pos-d', d[2]);
+    slides.appendChild(im); return im;
+  });
+  function load(i){ var im = imgs[i]; if (im && !im.src) im.src = im.dataset.src; }
+  var buttons = list.map(function(d, i){
+    var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i></i>';
+    b.setAttribute('aria-label', (d ? 'Image ' : 'Vidéo, ') + (i + 1) + ' sur ' + list.length);
+    b.addEventListener('click', function(){ show(i); }); dots.appendChild(b); return b;
+  });
+  var play = document.createElement('button'); play.type = 'button'; play.className = 'hero-play'; dots.appendChild(play);
+  var cur = -1, timer = 0, visible = true, paused = calm.matches || saving;
+  function schedule(){
+    clearTimeout(timer);
+    if (paused || !visible || document.hidden) return;
+    timer = setTimeout(function(){ show((cur + 1) % list.length); }, list[cur] ? 5000 : 10000);
+  }
+  function show(i){
+    var was = cur; cur = i; load(i);
+    imgs.forEach(function(im, k){ if (im) im.classList.toggle('on', k === i); });
+    buttons.forEach(function(b, k){ b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    if (was >= 0 && !list[was] && was !== i) frame.dispatchEvent(new Event('diapo:off'));
+    if (!list[i] && was !== i) frame.dispatchEvent(new Event('diapo:on'));
+    if (!saving) load((i + 1) % list.length);
+    schedule();
+  }
+  function sync(){ play.textContent = paused ? '▶' : '❚❚'; play.setAttribute('aria-label', paused ? 'Lancer le diaporama' : 'Mettre le diaporama en pause'); }
+  play.addEventListener('click', function(){
+    paused = !paused; sync();
+    var v = document.getElementById('heroVideo');
+    if (!list[cur]){ if (paused) v.pause(); else v.play().catch(function(){}); }
+    schedule();
+  });
+  visual.appendChild(slides); visual.appendChild(dots); sync(); show(0);
+  document.addEventListener('visibilitychange', schedule);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; schedule(); }, { threshold: .25 }).observe(visual);
+})();
+</script>
 <script>
 // Logo : s'ouvre petit à petit à l'approche du haut de page, avec un léger amorti
 (function(){

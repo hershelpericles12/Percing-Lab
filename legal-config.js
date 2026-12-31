@@ -48,8 +48,8 @@ window.KS_CONFIG = {
 
   // --- Formulaire de rendez-vous ---
   seuilAge: 18,                            // âge minimum de la déclaration
-  policyVersion: '1.1',                    // à changer quand la politique de confidentialité change
-  dateMiseAJour: '29 décembre 2026',          // date de la dernière mise à jour des pages légales
+  policyVersion: '1.2',                    // à changer quand la politique de confidentialité change
+  dateMiseAJour: '30 décembre 2026',          // date de la dernière mise à jour des pages légales
 
   // --- Données personnelles ---
   dureeConservationMois: 12,               // à valider ; doit rester cohérente avec la purge de l'admin
